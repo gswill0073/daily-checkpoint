@@ -8,9 +8,9 @@
   @if (query().trim()) {
     <div class="search-results" aria-live="polite">
       @for (story of matches(); track story.topic + story.id) {
-        <a [href]="story.url" target="_blank" rel="noopener noreferrer">
-          <span><small>{{ story.source }}</small>{{ story.title }}</span><dc-icon name="external" />
-        </a>
+        <button type="button" class="headline-link" [dcReadStory]="story">
+          <span><small>{{ story.source }}</small>{{ story.title }}</span><dc-icon name="arrow" />
+        </button>
       } @empty {
         <p>{{ loading() ? 'Loading headlines…' : 'No headlines match your search.' }}</p>
       }

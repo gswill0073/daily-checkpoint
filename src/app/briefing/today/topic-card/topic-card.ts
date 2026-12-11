@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { publishedDate } from '../../../shared/dates';
 import { HeadlineSectionState } from '../../../shared/headline-section/headline-section-state';
 import { Icon } from '../../../shared/icon/icon';
+import { ReadStory } from '../../reader/read-story';
 import type { Story } from '../../stories/story';
 import { TOPIC_LABELS } from '../../stories/topic-labels';
 import type { Topic } from '../../stories/topic';
 
 @Component({
   selector: 'dc-topic-card',
-  imports: [Icon],
+  imports: [Icon, ReadStory],
   templateUrl: './topic-card.html',
   styleUrls: ['../../../shared/headline-section/headline-section.css', './topic-card.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

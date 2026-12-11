@@ -28,7 +28,7 @@
                 }
                 <article>
                   <p class="eyebrow">{{ story.tag }}<span aria-hidden="true"> · </span><time [attr.datetime]="story.published">{{ publishedDate(story.published) }}</time></p>
-                  <h3><a [href]="story.url" target="_blank" rel="noopener noreferrer">{{ story.title }} <dc-icon name="external" /></a></h3>
+                  <h3><button class="headline-link" type="button" [dcReadStory]="story">{{ story.title }} <dc-icon name="arrow" /></button></h3>
                   <p class="source">{{ story.source }}</p>
                 </article>
               </li>

@@ -10,6 +10,33 @@ export function isoDate(value) {
   return Number.isFinite(time) ? new Date(time).toISOString() : '';
 }
 
+export function excerpt(description, title) {
+  if (!description || description === '{}' || description === title) return '';
+  const words = description.split(/\s+/);
+  if (words.length <= 23) return description;
+  const firstSentence = description.match(/^.+?[.!?](?=\s|$)/)?.[0];
+  if (firstSentence && firstSentence.split(/\s+/).length <= 23) return firstSentence;
+  return words.slice(0, 23).join(' ').replace(/[,;:]$/, '') + '…';
+}
+
+function licensedContent(entry, licensePath) {
+  const html = entry.children('content[type="html"]').first().text();
+  if (!html || html.length > 100_000) return undefined;
+
+  const $ = load(html, { scriptingEnabled: false }, false);
+  $('script, style, template').remove();
+  $('table').each((_, table) => {
+    const headers = $(table).find('thead th').map((_, cell) => $(cell).text().trim()).get();
+    if (headers.join(' ') === 'Commit Description') $(table).find('thead').remove();
+  });
+  $('td + td, th + th').before('  ');
+  $('li, tbody tr').prepend('• ');
+  $('br, li, tr, p, pre, h1, h2, h3, h4, h5, h6').after('\n');
+  $('table, ul, ol, p, h1, h2, h3, h4, h5, h6').after('\n');
+  const text = $.root().text().split('\n').map(line => line.trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return text ? { text, licensePath } : undefined;
+}
+
 function feedPhoto(entry, feed) {
   const enclosure = entry.children('enclosure').filter((_, child) =>
     child.attribs.type?.startsWith('image/')
@@ -41,7 +68,8 @@ export function parseFeed(body, feed, { includeMetadata = false } = {}) {
       title: clean(rawTitle),
       url: sourceUrl(link.attr('href') ?? link.text(), feed.url),
       published: isoDate(node.children('pubDate, published').first().text() || node.children('updated').first().text()),
-      description: clean(rawDescription)
+      description: clean(rawDescription),
+      content: feed.readerLicense ? licensedContent(node, feed.readerLicense) : undefined
     };
   }).get();
 }
@@ -73,7 +101,8 @@ export function rank(items, now) {
     const existing = grouped.find(story => sameStory(story, item));
     if (!existing) grouped.push({ ...item, related: [] });
     else if (existing.url !== item.url && !existing.related.some(link => link.url === item.url)) {
-      existing.related.push({ source: item.source, url: item.url });
+      const { source, url, title, published, summary, content } = item;
+      existing.related.push({ source, url, title, published, summary, content });
     }
   }
   return grouped;

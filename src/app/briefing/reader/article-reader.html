@@ -1,0 +1,30 @@
+<dialog class="article-reader" #dialog aria-labelledby="reader-title"
+        (cancel)="cancel($event)" (keydown.escape)="$event.stopPropagation()">
+  <div class="reader-toolbar">
+    <button type="button" class="reader-close" autofocus (click)="reader.close()">
+      <dc-icon name="close" /> Close
+    </button>
+  </div>
+  @if (reader.story(); as story) {
+    <article class="reader-article" tabindex="0" aria-labelledby="reader-title">
+      <p class="eyebrow reader-source">{{ story.source }} <span aria-hidden="true">·</span>
+        <time [attr.datetime]="story.published">{{ publishedDate(story.published) }}</time>
+      </p>
+      <h2 id="reader-title">{{ story.title }}</h2>
+      @if (story.content; as content) {
+        <div class="reader-text">{{ content.text }}</div>
+        <a class="card-link" [href]="content.licensePath" target="_blank" rel="noopener noreferrer">License notice <dc-icon name="external" /></a>
+      } @else if (story.summary) {
+        <p class="reader-preview-label">Preview</p>
+        <p class="reader-preview">{{ story.summary }}</p>
+      } @else {
+        <p class="reader-fallback">There’s no preview available for this story.</p>
+      }
+      <div class="reader-actions">
+        <a class="primary-action" [href]="story.url" target="_blank" rel="noopener noreferrer">
+          {{ story.content ? 'Read original' : 'Visit publisher for more information' }} <dc-icon name="external" />
+        </a>
+      </div>
+    </article>
+  }
+</dialog>
