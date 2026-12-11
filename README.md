@@ -27,7 +27,7 @@ Get a hobby API key from [RAWG](https://rawg.io/apidocs) and set `RAWG_API_KEY` 
 
 The game lists prefer the selected platform's critic score. When that's unavailable, they can show a Metacritic score for another platform or an earlier edition of the same title, labeled with its platform and release year when known. The **All platforms** filter prefers matching edition scores for PS5, then Switch 2, then PC. Where a game has no Metacritic score but the weekly Game Informer listing includes a published review, the badge shows the **GI** score out of ten. Released games with neither score show **No MC score** after a successful lookup. The `metascoreStatus` field in `/api/briefing` shows the status of RAWG's Metacritic data.
 
-The server retains matched ratings in Vercel Runtime Cache for up to seven days and checks incomplete matches again after six hours. RAWG rate limits pause new lookups for the provider's requested interval, or one hour when it supplies no retry time. Previously saved ratings can still display during the pause. News and release dates are fetched live.
+The server keeps verified ratings in Vercel Runtime Cache for up to 30 days between successful checks. A partial or empty provider result keeps the saved ratings. Complete matches are checked again after seven days. Incomplete matches are checked after six hours within two days of release, or after one day otherwise. The briefing serves cached results while routine checks run in the background. First-time lookups prioritize releases closest to today and share a six-second budget. RAWG rate limits pause lookups for the provider's requested interval, or one hour when it supplies no retry time. News and release dates are fetched live.
 
 ## Host the site
 

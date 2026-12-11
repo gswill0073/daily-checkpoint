@@ -266,7 +266,9 @@ export async function collectBriefing() {
     Promise.all(feeds.map(feed => attempt(feed.name, () => getStories(feed, now, minimumDate), []))),
     attempt('Kinda Funny Games Daily', () => getPodcast(now), null),
     Promise.all(calendarSources.map(source => attempt(source.name, () => getReleases(source), [])))
-      .then(entries => addMetascores(mergeReleases(entries.flat(), start, end), now.valueOf() + 13_000)),
+      .then(entries => addMetascores(mergeReleases(entries.flat(), start, end), {
+        deadline: now.valueOf() + 13_000, edition: day
+      })),
     attempt(expansionCalendar.name, async () =>
       parseExpansions(await request(expansionCalendar.url), expansionCalendar.url, start, end), [])
   ]);
