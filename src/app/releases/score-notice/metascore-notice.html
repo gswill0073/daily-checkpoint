@@ -7,6 +7,13 @@
       The next score check will happen after the cooldown.
     }
   </p>
+} @else if (status() === 'timed-out' || status() === 'provider-unavailable' || status() === 'access-rejected') {
+  <p class="notice" role="status">
+    Some Metacritic scores couldn’t be checked.
+    @if (hasScores()) {
+      Saved Metacritic scores are shown where available.
+    }
+  </p>
 } @else if (!hasScores() && !hasOtherReviews() && (status() === 'available' || status() === 'no-matching-scores')) {
   <p class="notice" role="status">No Metacritic scores are available for these releases.</p>
 }

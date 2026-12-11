@@ -1,3 +1,4 @@
+import { waitUntil } from '@vercel/functions';
 import { readMetascoreCache, scoreCacheKey, writeMetascoreCache } from './metascore-cache.mjs';
 import { normalizePlatform } from './release-platforms.mjs';
 import { normalizedTitle } from './release-title.mjs';
@@ -5,8 +6,10 @@ import { normalizedTitle } from './release-title.mjs';
 const rawgApiUrl = 'https://api.rawg.io/api/';
 const lookupBudgetMs = 6_000;
 const concurrentLookups = 6;
-const scoredTtlSeconds = 7 * 24 * 60 * 60;
-const incompleteTtlSeconds = 6 * 60 * 60;
+const daySeconds = 24 * 60 * 60;
+const scoreRetentionSeconds = 30 * daySeconds;
+const completeRefreshSeconds = 7 * daySeconds;
+const nearReleaseRefreshSeconds = 6 * 60 * 60;
 const cooldownKey = 'rawg-cooldown';
 const noGame = Symbol('no matching game');
 const activeBatches = new Map();
@@ -56,7 +59,6 @@ async function requestRawg(path, lookup, parameters = {}) {
     lookup.statuses.add(response.status);
     return { status: response.status, data };
   } catch {
-    if (!lookup.signal.aborted) lookup.statuses.add(0);
     return { status: 0, data: null };
   }
 }
@@ -81,7 +83,8 @@ async function findGame(release, lookup) {
   const candidates = platformMatches.length ? platformMatches : matches;
   if (candidates.length !== 1 || !Number.isInteger(candidates[0].id)) return noGame;
   const detail = await requestRawg(`games/${candidates[0].id}`, lookup);
-  return detail.status === 404 ? noGame : detail.data;
+  if (detail.status === 404) return noGame;
+  return matchesTitle(release, detail.data) ? detail.data : null;
 }
 
 function platformForScore(entry) {
@@ -105,8 +108,6 @@ function platformForScore(entry) {
 }
 
 function scoresForRelease(release, game) {
-  if (!matchesTitle(release, game)) return [];
-
   const scores = new Map();
   const platforms = Array.isArray(game.platforms) ? game.platforms : [];
   const platformScores = Array.isArray(game.metacritic_platforms) ? game.metacritic_platforms : [];
@@ -142,6 +143,26 @@ function lookupFailure(statuses) {
   return null;
 }
 
+function saveScoreCheck({ release, cacheKey, cached, daysFromRelease }, verifiedScores, writes) {
+  const now = Date.now();
+  const savedScores = cached?.scores ?? [];
+  const verifiedPlatforms = new Set(verifiedScores.map(score => score.platform));
+  const scores = [...verifiedScores, ...savedScores.filter(score => !verifiedPlatforms.has(score.platform))];
+  const matchedPlatforms = verifiedScores.filter(score => !score.reference).length;
+  const refreshSeconds = matchedPlatforms === release.platforms.length
+    ? completeRefreshSeconds
+    : daysFromRelease <= 2 ? nearReleaseRefreshSeconds : daySeconds;
+  // A partial result can update a platform's score while other saved ratings remain usable.
+  const expiresAt = verifiedScores.length || !scores.length
+    ? now + (scores.length ? scoreRetentionSeconds : 2 * refreshSeconds) * 1_000
+    : cached.expiresAt ?? now + scoreRetentionSeconds * 1_000;
+  const ttl = Math.max(1, Math.ceil((expiresAt - now) / 1_000));
+  writes.push(writeMetascoreCache(cacheKey, {
+    scores, refreshAfter: now + refreshSeconds * 1_000, expiresAt
+  }, ttl));
+  return scores;
+}
+
 async function fillScoreCache(items, key, deadline) {
   const budget = Math.min(lookupBudgetMs, deadline - Date.now());
   const scoresByKey = new Map();
@@ -165,15 +186,11 @@ async function fillScoreCache(items, key, deadline) {
       if (lookup.signal.aborted || lookupFailure(lookup.statuses)) break;
       const game = await findGame(group[0].release, lookup);
       if (game === null) continue;
+      if (game !== noGame && !Array.isArray(game.metacritic_platforms) && !Object.hasOwn(game, 'metacritic')) continue;
 
       for (const item of group) {
-        const scores = game === noGame ? [] : scoresForRelease(item.release, game);
-        const matchedPlatforms = scores.filter(score => !score.reference).length;
-        const refreshAfter = Date.now() + (matchedPlatforms === item.release.platforms.length
-          ? scoredTtlSeconds : incompleteTtlSeconds) * 1_000;
-        scoresByKey.set(item.cacheKey, scores);
-        writes.push(writeMetascoreCache(item.cacheKey, { scores, refreshAfter }, scores.length
-          ? scoredTtlSeconds : incompleteTtlSeconds));
+        const verifiedScores = game === noGame ? [] : scoresForRelease(item.release, game);
+        scoresByKey.set(item.cacheKey, saveScoreCheck(item, verifiedScores, writes));
       }
     }
   }));
@@ -186,11 +203,9 @@ async function fillScoreCache(items, key, deadline) {
 
   const failure = lookupFailure(lookup.statuses);
   if (failure) return { scoresByKey, status: failure };
-  if (lookup.signal.aborted && items.some(item => !scoresByKey.has(item.cacheKey))) {
-    return { scoresByKey, status: 'timed-out' };
-  }
-  const providerError = [...lookup.statuses].some(status => status !== 200 && status !== 404);
-  return { scoresByKey, status: providerError ? 'provider-unavailable' : 'no-matching-scores' };
+  const incomplete = items.some(item => !scoresByKey.has(item.cacheKey));
+  if (!incomplete) return { scoresByKey, status: 'no-matching-scores' };
+  return { scoresByKey, status: lookup.signal.aborted ? 'timed-out' : 'provider-unavailable' };
 }
 
 function refreshScores(items, key, deadline) {
@@ -203,36 +218,48 @@ function refreshScores(items, key, deadline) {
   return batch;
 }
 
-export async function addMetascores(releases, deadline = Date.now() + lookupBudgetMs) {
+export async function addMetascores(releases, { deadline, edition }) {
   const key = process.env.RAWG_API_KEY?.trim();
   if (!key) return { releases, status: 'missing-key' };
   if (!releases.length) return { releases, status: 'no-matching-scores' };
 
+  const now = Date.now();
+  const editionTime = Date.parse(edition);
   const [retryAt, items] = await Promise.all([
     readMetascoreCache(cooldownKey),
     Promise.all(releases.map(async release => {
       const cacheKey = scoreCacheKey(release);
-      const cached = await readMetascoreCache(cacheKey);
-      return { release, cacheKey, cached };
+      const record = await readMetascoreCache(cacheKey);
+      const cached = Array.isArray(record?.scores) && (record.expiresAt ?? Infinity) > now ? record : null;
+      const daysFromRelease = Math.abs(Date.parse(release.date) - editionTime) / (daySeconds * 1_000);
+      return { release, cacheKey, cached, daysFromRelease };
     }))
   ]);
 
   if (Number.isFinite(retryAt)) localCooldownUntil = Math.max(localCooldownUntil, retryAt);
-  const missing = items.filter(item => !item.cached || item.cached.refreshAfter <= Date.now());
+  const due = items.filter(item => !item.cached || item.cached.refreshAfter <= now)
+    .sort((a, b) => a.daysFromRelease - b.daysFromRelease);
   let status = 'no-matching-scores';
   let freshScores = new Map();
   if (localCooldownUntil > Date.now()) {
     status = 'rate-limited';
-  } else if (missing.length) {
-    const result = await refreshScores(missing, key, deadline);
-    status = result.status;
-    freshScores = result.scoresByKey;
+  } else if (due.length) {
+    const unchecked = due.filter(item => !item.cached);
+    const checked = due.filter(item => item.cached);
+    if (unchecked.length) {
+      const result = await refreshScores(unchecked, key, deadline);
+      status = result.status;
+      freshScores = result.scoresByKey;
+    }
+    if (checked.length && status === 'no-matching-scores') {
+      waitUntil(refreshScores(checked, key, Date.now() + lookupBudgetMs));
+    }
   }
 
   const scoredReleases = items.map(({ release, cacheKey, cached }) => {
     const metascores = freshScores.get(cacheKey) ?? cached?.scores;
     return metascores === undefined ? release : { ...release, metascores };
   });
-  if (status !== 'rate-limited' && scoredReleases.some(release => release.metascores?.length)) status = 'available';
+  if (status === 'no-matching-scores' && scoredReleases.some(release => release.metascores?.length)) status = 'available';
   return { releases: scoredReleases, status };
 }
