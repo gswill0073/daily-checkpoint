@@ -1,6 +1,6 @@
 import { normalizePlatform } from './release-platforms.mjs';
 
-const rawgGamesUrl = 'https://api.rawg.io/api/games/';
+const rawgApiUrl = 'https://api.rawg.io/api/';
 const lookupBudgetMs = 3_500;
 const concurrentLookups = 6;
 const metacriticPlatformSlugs = new Map([
@@ -23,15 +23,46 @@ function normalizedTitle(title) {
     .replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
-async function getGame(slug, key, signal) {
-  const url = new URL(slug, rawgGamesUrl);
-  url.searchParams.set('key', key);
+function matchesTitle(release, game) {
+  const title = normalizedTitle(release.title);
+  return [game?.name, game?.name_original].some(name =>
+    typeof name === 'string' && normalizedTitle(name) === title);
+}
+
+async function requestRawg(path, lookup, parameters = {}) {
+  const url = new URL(path, rawgApiUrl);
+  url.search = new URLSearchParams({ ...parameters, key: lookup.key });
   try {
-    const response = await fetch(url, { signal, redirect: 'error' });
-    return response.ok ? await response.json() : null;
+    const response = await fetch(url, { signal: lookup.signal, redirect: 'error' });
+    const data = response.ok ? await response.json() : null;
+    lookup.statuses.add(response.status);
+    return { status: response.status, data };
   } catch {
-    return null;
+    if (!lookup.signal.aborted) lookup.statuses.add(0);
+    return { status: 0, data: null };
   }
+}
+
+async function findGame(release, lookup) {
+  const slug = gameSlug(release);
+  if (slug) {
+    const direct = await requestRawg(`games/${slug}`, lookup);
+    if (matchesTitle(release, direct.data)) return direct.data;
+    if (direct.status !== 404 && direct.status !== 200) return null;
+  }
+
+  // Calendar and provider slugs can differ. Resolve by the exact title before reading game details.
+  const search = await requestRawg('games', lookup, {
+    search: release.title,
+    search_exact: 'true'
+  });
+  if (!Array.isArray(search.data?.results)) return null;
+  const matches = search.data.results.filter(game => matchesTitle(release, game));
+  const platformMatches = matches.filter(game => Array.isArray(game.platforms) &&
+    game.platforms.some(entry => release.platforms.includes(normalizePlatform(entry?.platform?.name ?? ''))));
+  const candidates = platformMatches.length ? platformMatches : matches;
+  if (candidates.length !== 1 || !Number.isInteger(candidates[0].id)) return null;
+  return (await requestRawg(`games/${candidates[0].id}`, lookup)).data;
 }
 
 function platformForScore(entry) {
@@ -55,10 +86,7 @@ function platformForScore(entry) {
 }
 
 function scoresForRelease(release, game) {
-  if (!Array.isArray(game?.metacritic_platforms)) return [];
-  const title = normalizedTitle(release.title);
-  const names = [game.name, game.name_original].filter(name => typeof name === 'string');
-  if (!names.some(name => normalizedTitle(name) === title)) return [];
+  if (!Array.isArray(game?.metacritic_platforms) || !matchesTitle(release, game)) return [];
 
   const scores = new Map();
   for (const entry of game.metacritic_platforms) {
@@ -77,26 +105,39 @@ function scoresForRelease(release, game) {
   return [...scores].map(([platform, score]) => ({ platform, score }));
 }
 
+function lookupFailure(statuses) {
+  if (statuses.has(401) || statuses.has(403)) return 'access-rejected';
+  if (statuses.has(429)) return 'rate-limited';
+  return null;
+}
+
 export async function addMetascores(releases) {
   const key = process.env.RAWG_API_KEY?.trim();
-  if (!key || !releases.length) return releases;
+  if (!key) return { releases, status: 'missing-key' };
+  if (!releases.length) return { releases, status: 'no-matching-scores' };
 
-  const slugs = releases.map(gameSlug);
-  const uniqueSlugs = new Set(slugs.filter(Boolean));
-  const pending = uniqueSlugs.values();
+  const unique = new Map(releases.map(release => [release.url, release]));
+  const pending = unique.values();
   const games = new Map();
-  const signal = AbortSignal.timeout(lookupBudgetMs);
+  const lookup = { key, signal: AbortSignal.timeout(lookupBudgetMs), statuses: new Set() };
 
   // Share one deadline across the batch so the scores cannot stall the briefing.
-  await Promise.all(Array.from({ length: Math.min(concurrentLookups, uniqueSlugs.size) }, async () => {
-    for (const slug of pending) {
-      if (signal.aborted) break;
-      games.set(slug, await getGame(slug, key, signal));
+  await Promise.all(Array.from({ length: Math.min(concurrentLookups, unique.size) }, async () => {
+    for (const release of pending) {
+      if (lookup.signal.aborted || lookupFailure(lookup.statuses)) break;
+      games.set(release.url, await findGame(release, lookup));
     }
   }));
 
-  return releases.map((release, index) => {
-    const metascores = scoresForRelease(release, games.get(slugs[index]));
+  const scoredReleases = releases.map(release => {
+    const metascores = scoresForRelease(release, games.get(release.url));
     return metascores.length ? { ...release, metascores } : release;
   });
+  if (scoredReleases.some(release => release.metascores?.length)) return { releases: scoredReleases, status: 'available' };
+
+  const failure = lookupFailure(lookup.statuses);
+  if (failure) return { releases, status: failure };
+  if (lookup.signal.aborted) return { releases, status: 'timed-out' };
+  const providerError = [...lookup.statuses].some(status => status !== 200 && status !== 404);
+  return { releases, status: providerError ? 'provider-unavailable' : 'no-matching-scores' };
 }
