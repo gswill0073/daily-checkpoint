@@ -6,11 +6,11 @@
 }
 .site-header {
   padding-block-start: env(safe-area-inset-top);
-  background: #11251d;
-  color: #f5f7e9;
-  box-shadow: 0 2px 6px #111f1824;
+  background: var(--color-header);
+  color: var(--color-header-text);
+  box-shadow: 0 2px 6px var(--color-header-shadow);
 }
-.site-header :focus-visible { outline-color: var(--lime); outline-offset: 1px; }
+.site-header :focus-visible { outline-color: var(--color-accent); outline-offset: 1px; }
 .header-search {
   position: absolute;
   inset: 100% 0 auto;
@@ -34,20 +34,20 @@
   height: 34px;
   place-content: center;
   border-radius: 9px;
-  color: var(--ink);
-  background: var(--lime);
+  color: var(--color-text);
+  background: var(--color-accent);
 }
 .navigation { gap: 10px; }
 .navigation a {
   border-radius: 6px;
-  color: #c2cdc1;
+  color: var(--color-nav-text);
   font-size: 13px;
   font-weight: 750;
   padding: 9px 15px;
   white-space: nowrap;
 }
-.navigation a:hover { color: white; }
-.navigation a.active { color: var(--lime); background: #263d2f; }
+.navigation a:hover { color: var(--color-on-dark); }
+.navigation a.active { color: var(--color-accent); background: var(--color-nav-active); }
 .nav-label-short { display: none; }
 .header-actions { justify-self: end; gap: 8px; }
 .icon-button {
@@ -57,12 +57,12 @@
   height: 39px;
   padding: 0;
   place-content: center;
-  color: #e5eddf;
-  border: 1px solid #415347;
+  color: var(--color-header-control-text);
+  border: 1px solid var(--color-header-control-border);
   border-radius: 8px;
   background: transparent;
 }
-.icon-button:hover { color: var(--lime); border-color: #7c8e6d; }
+.icon-button:hover { color: var(--color-accent); border-color: var(--color-header-control-border-hover); }
 .icon-button:disabled { opacity: .45; }
 .icon-button:disabled dc-icon { animation: spin 1.3s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

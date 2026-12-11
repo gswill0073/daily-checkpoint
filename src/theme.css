@@ -1,0 +1,85 @@
+/* Daily Checkpoint’s shared color theme. */
+:root {
+  color-scheme: light;
+
+  /* Page, text, and borders */
+  --color-page: #f7f6ef;
+  --color-surface: #fffef8;
+  --color-text: #13271f;
+  --color-text-muted: #58655b;
+  --color-border: #dedfd3;
+  --color-divider: #ecebe1;
+  --color-on-dark: #ffffff;
+
+  /* Actions and shared accents */
+  --color-action-dark: #153126;
+  --color-action-dark-hover: #2b4f3c;
+  --color-accent: #e4f46a;
+  --color-accent-hover: #f1ff91;
+  --color-focus: #548711;
+  --color-control-border-hover: #849581;
+  --color-link: #32543c;
+  --color-heading-accent: #395e45;
+  --color-editorial-accent: #3d6046;
+  --color-sage-tint: #e6eedc;
+  --color-lime-tint: #e9efc2;
+  --color-panel-hover: #f7f7ef;
+
+  /* Header and search */
+  /* Match the theme-color in index.html for the browser toolbar. */
+  --color-header: #11251d;
+  --color-header-text: #f5f7e9;
+  --color-header-shadow: #111f1824;
+  --color-nav-text: #c2cdc1;
+  --color-nav-active: #263d2f;
+  --color-header-control-text: #e5eddf;
+  --color-header-control-border: #415347;
+  --color-header-control-border-hover: #7c8e6d;
+  --color-search-shadow: #172e2540;
+
+  /* Lead story and briefing */
+  --color-hero: #173427;
+  --hero-scrim-rgb: 20 46 35;
+  --color-hero-scrim: rgb(var(--hero-scrim-rgb));
+  --color-hero-text: #fcfdf3;
+  --color-hero-summary: #e0e8da;
+  --color-hero-separator: #c3d686;
+  --color-hero-placeholder: #d9efac35;
+  --color-edition-text: #415647;
+  --color-freshness-indicator: #6c8b3b;
+  --color-story-metadata: #626f61;
+  --color-story-details: #38553e;
+  --color-podcast: #eeefe4;
+  --color-podcast-icon: #dfe9d5;
+  --color-podcast-label: #516652;
+  --color-disclosure-icon: #eef0e5;
+  --color-photo-placeholder: #edf0e5;
+
+  /* Calendar, platforms, and review badges */
+  --color-calendar-day: #eff0e6;
+  --color-calendar-preview-day: #f0f0e7;
+  --color-calendar-preview-day-text: #596553;
+  --color-calendar-preview-link-icon: #69746a;
+  --color-movie-day: #edf1dc;
+  --color-game-cover-placeholder: #e7ebdd;
+  --color-game-cover-icon: #526856;
+  --color-badge-neutral: #efefe8;
+  --color-platform-text: #4d5e50;
+  --color-platform-preferred: #e6edfb;
+  --color-platform-preferred-text: #2f4b74;
+  --color-score-text: #253d2e;
+  --color-expansion: #eee5f6;
+  --color-expansion-text: #503866;
+
+  /* Headline section icons */
+  --color-coding-icon: #e5ebfb;
+  --color-coding-icon-text: #334d7a;
+  --color-ai-icon: #efe7fa;
+  --color-ai-icon-text: #604273;
+  --color-tech-icon: #e1edf0;
+  --color-tech-icon-text: #275462;
+  --color-movies-icon: #f4e9d8;
+  --color-movies-icon-text: #75502f;
+  --color-anime-icon: #f5e7ef;
+  --color-anime-icon-text: #713d5f;
+}

@@ -2,32 +2,32 @@
 .week-card {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
   padding: 18px 20px 14px;
   border-radius: 15px;
 }
 .week-header { display: flex; align-items: center; gap: 11px; padding-bottom: 10px; }
 .week-header h2 { margin: 0; font-size: 22px; font-weight: 840; letter-spacing: -.055em; line-height: 1.12; }
-.week-header p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.week-header p { margin: 4px 0 0; color: var(--color-text-muted); font-size: 12px; }
 .week-items { flex: 1; }
-.week-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; min-height: 60px; border-bottom: 1px solid #ecebe1; }
+.week-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; min-height: 60px; border-bottom: 1px solid var(--color-divider); }
 .week-item:last-child { border-bottom: 0; }
 .week-item:hover dc-release-title { --release-title-decoration: underline; }
-.week-item > dc-icon { color: #69746a; margin-left: auto; --icon-size: 16px; }
+.week-item > dc-icon { color: var(--color-calendar-preview-link-icon); margin-left: auto; --icon-size: 16px; }
 .date-badge {
   min-width: 43px;
   flex: none;
   display: grid;
   place-items: center;
-  background: #f0f0e7;
+  background: var(--color-calendar-preview-day);
   border-radius: 6px;
   padding: 4px 5px;
   font-size: 16px;
   font-weight: 820;
   line-height: 1.18;
 }
-.date-badge small { color: #596553; text-transform: uppercase; font: 500 9px/1.25 var(--mono); }
+.date-badge small { color: var(--color-calendar-preview-day-text); text-transform: uppercase; font: 500 9px/1.25 var(--mono); }
 .release-caption {
   display: grid;
   gap: 3px;
@@ -36,8 +36,8 @@
   --release-title-line-height: 1.21;
   --release-title-weight: 820;
 }
-.release-caption small { color: var(--muted); font-size: 11px; }
-.score-credit { color: var(--muted); font-size: 11px; margin: 6px 0 0; }
+.release-caption small { color: var(--color-text-muted); font-size: 11px; }
+.score-credit { color: var(--color-text-muted); font-size: 11px; margin: 6px 0 0; }
 .score-credit a { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 760px) {

@@ -5,8 +5,8 @@
   text-transform: uppercase;
   letter-spacing: .1em;
 }
-.edition { margin: 0 0 10px; display: flex; align-items: center; gap: 9px; color: #415647; }
-.edition > span, .fetched > span { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #6c8b3b; }
+.edition { margin: 0 0 10px; display: flex; align-items: center; gap: 9px; color: var(--color-edition-text); }
+.edition > span, .fetched > span { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--color-freshness-indicator); }
 .page-intro h1 {
   font-size: clamp(44px, 6vw, 78px);
   line-height: .99;
@@ -14,8 +14,8 @@
   font-weight: 850;
   letter-spacing: -.081em;
 }
-.page-intro h1 em { font-family: var(--display); font-weight: 650; color: #395e45; letter-spacing: -.075em; }
-.page-intro > p:last-of-type:not(.edition) { margin: 15px 0 0; font-size: 15px; color: var(--muted); }
+.page-intro h1 em { font-family: var(--display); font-weight: 650; color: var(--color-heading-accent); letter-spacing: -.075em; }
+.page-intro > p:last-of-type:not(.edition) { margin: 15px 0 0; font-size: 15px; color: var(--color-text-muted); }
 .fetched {
   display: flex;
   align-items: center;
@@ -23,7 +23,7 @@
   position: absolute;
   bottom: 30px;
   right: 0;
-  color: var(--muted);
+  color: var(--color-text-muted);
   letter-spacing: .04em;
 }
 .fetched > span { width: 6px; height: 6px; }

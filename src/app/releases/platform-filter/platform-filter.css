@@ -5,14 +5,14 @@
 .platform-chips button, .platform-controls select {
   min-height: 36px;
   padding: 5px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--color-border);
   border-radius: 7px;
-  background: var(--page);
+  background: var(--color-page);
   font-size: 12px;
   font-weight: 750;
 }
-.platform-chips button:hover { border-color: #849581; }
-.platform-chips button[aria-pressed='true'] { border-color: var(--green); background: var(--green); color: white; }
+.platform-chips button:hover { border-color: var(--color-control-border-hover); }
+.platform-chips button[aria-pressed='true'] { border-color: var(--color-action-dark); background: var(--color-action-dark); color: var(--color-on-dark); }
 .platform-controls select { padding-right: 6px; }
 
 @media (max-width: 760px) {

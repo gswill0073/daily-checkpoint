@@ -1,7 +1,7 @@
 .headline-section {
-  border: 1px solid var(--line);
+  border: 1px solid var(--color-border);
   border-radius: 13px;
-  background: var(--surface);
+  background: var(--color-surface);
 }
 .headline-heading { margin: 0; }
 .headline-toggle {
@@ -14,7 +14,7 @@
   border: 0;
   border-radius: 12px;
   background: transparent;
-  color: var(--ink);
+  color: var(--color-text);
   font-size: 21px;
   font-weight: 840;
   letter-spacing: -.045em;
@@ -31,19 +31,19 @@
   height: 28px;
   margin-inline-start: auto;
   border-radius: 50%;
-  color: #395e45;
-  background: #eef0e5;
+  color: var(--color-heading-accent);
+  background: var(--color-disclosure-icon);
 }
 .headline-toggle[aria-expanded='true'] .headline-chevron > dc-icon { transform: rotate(180deg); }
 .headline-body { padding: 0 14px 12px; }
-.headline-section[data-topic='coding'] .mini-icon { background: #e5ebfb; color: #334d7a; }
-.headline-section[data-topic='ai'] .mini-icon { background: #efe7fa; color: #604273; }
-.headline-section[data-topic='tech'] .mini-icon { background: #e1edf0; color: #275462; }
-.headline-section[data-topic='movies'] .mini-icon { background: #f4e9d8; color: #75502f; }
-.headline-section[data-topic='anime'] .mini-icon { background: #f5e7ef; color: #713d5f; }
+.headline-section[data-topic='coding'] .mini-icon { background: var(--color-coding-icon); color: var(--color-coding-icon-text); }
+.headline-section[data-topic='ai'] .mini-icon { background: var(--color-ai-icon); color: var(--color-ai-icon-text); }
+.headline-section[data-topic='tech'] .mini-icon { background: var(--color-tech-icon); color: var(--color-tech-icon-text); }
+.headline-section[data-topic='movies'] .mini-icon { background: var(--color-movies-icon); color: var(--color-movies-icon-text); }
+.headline-section[data-topic='anime'] .mini-icon { background: var(--color-anime-icon); color: var(--color-anime-icon-text); }
 
 @media (hover: hover) {
-  .headline-toggle:hover { background: #f7f7ef; }
+  .headline-toggle:hover { background: var(--color-panel-hover); }
 }
 
 @media (max-width: 760px) {
