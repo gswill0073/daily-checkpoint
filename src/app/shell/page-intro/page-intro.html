@@ -1,0 +1,20 @@
+<section class="page-intro">
+  <p class="eyebrow edition"><span></span>{{ titleDate() }}</p>
+  @switch (view()) {
+    @case ('today') {
+      <h1>Today’s <em>checkpoint.</em></h1>
+      <p>Gaming, Java, Angular, and AI. Plus what’s releasing this week.</p>
+    }
+    @case ('this-week') {
+      <h1>This week’s <em>releases.</em></h1>
+      <p>{{ schedule.weekLabel() }} · Game releases by day and platform.</p>
+    }
+    @case ('upcoming') {
+      <h1>On the <em>horizon.</em></h1>
+      <p>{{ schedule.upcomingLabel() }} · The next wave of game releases.</p>
+    }
+  }
+  @if (liveTime()) {
+    <div class="fetched" title="Time the briefing was fetched"><span></span>Fetched {{ liveTime() }}</div>
+  }
+</section>

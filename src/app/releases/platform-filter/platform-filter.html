@@ -1,0 +1,17 @@
+<div class="platform-controls" [class.compact]="compact()">
+  <div class="platform-chips" role="group" aria-label="Release platform">
+    @for (name of schedule.quickPlatforms; track name) {
+      <button type="button" [attr.aria-pressed]="schedule.platform() === name" (click)="schedule.selectPlatform(name)">
+        {{ name }}
+      </button>
+    }
+  </div>
+  @if ((!compact() && schedule.otherPlatforms().length) || schedule.selectedOtherPlatform()) {
+    <select #platformSelect aria-label="Other release platforms" (change)="schedule.selectPlatform(platformSelect.value)">
+      <option value="" [selected]="!schedule.selectedOtherPlatform()" disabled>Other platforms</option>
+      @for (name of schedule.otherPlatforms(); track name) {
+        <option [value]="name" [selected]="schedule.platform() === name">{{ name }}</option>
+      }
+    </select>
+  }
+</div>

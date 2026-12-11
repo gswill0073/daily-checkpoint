@@ -1,0 +1,37 @@
+:host { display: contents; }
+.week-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 18px 20px 14px;
+  border-radius: 15px;
+}
+.week-header { display: flex; align-items: center; gap: 11px; padding-bottom: 10px; }
+.week-header h2 { margin: 0; font-size: 22px; font-weight: 840; letter-spacing: -.055em; line-height: 1.12; }
+.week-header p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.week-items { flex: 1; }
+.week-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; min-height: 60px; border-bottom: 1px solid #ecebe1; }
+.week-item:last-child { border-bottom: 0; }
+.week-item:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.week-item > dc-icon { color: #69746a; margin-left: auto; --icon-size: 16px; }
+.date-badge {
+  min-width: 43px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: #f0f0e7;
+  border-radius: 6px;
+  padding: 4px 5px;
+  font-size: 16px;
+  font-weight: 820;
+  line-height: 1.18;
+}
+.date-badge small { color: #596553; text-transform: uppercase; font: 500 9px/1.25 var(--mono); }
+.release-caption { display: grid; gap: 3px; min-width: 0; }
+.release-caption strong { font-size: 13px; line-height: 1.21; font-weight: 820; }
+.release-caption small { color: var(--muted); font-size: 11px; }
+
+@media (max-width: 760px) {
+  .week-card { padding: 13px 15px 11px; }
+}

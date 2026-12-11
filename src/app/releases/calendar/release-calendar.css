@@ -1,0 +1,25 @@
+:host { display: block; }
+.calendar-board { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); padding: 17px 22px 6px; }
+.calendar-total { display: flex; align-items: center; gap: 11px; }
+.calendar-total > span:last-child { display: grid; }
+.calendar-total strong { font-size: 18px; font-weight: 840; letter-spacing: -.035em; }
+.calendar-total small, .calendar-source { color: var(--muted); font-size: 12px; }
+.release-group { margin: 16px 0 12px; }
+.release-group h2 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 10px; border-radius: 6px; background: #eff0e6; font-size: 13px; font-weight: 800; }
+.release-group h2 > span { background: var(--lime); border-radius: 4px; padding: 2px 6px; font-size: 10px; }
+.calendar-release { display: flex; align-items: center; gap: 13px; min-height: 74px; padding: 8px 10px; border-bottom: 1px solid #ecebe1; }
+.calendar-release:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.calendar-release > dc-icon { margin-left: auto; --icon-size: 17px; color: var(--muted); }
+.calendar-game { display: grid; gap: 5px; }
+.calendar-game > strong { font-size: 15px; font-weight: 825; }
+.game-cover { display: grid; place-items: center; width: 45px; height: 53px; flex: none; position: relative; overflow: hidden; border-radius: 5px; background: #e7ebdd; color: #526856; --icon-size: 21px; }
+.game-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.platforms { display: flex; flex-wrap: wrap; gap: 4px; }
+.platforms > span { padding: 2px 5px; background: #efefe8; border-radius: 4px; font-size: 10px; color: #4d5e50; font-weight: 650; }
+.platforms > span.preferred { background: #e6edfb; color: #2f4b74; }
+.calendar-empty { margin: 0; padding: 23px 0; }
+.calendar-source a { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .calendar-board { padding: 11px 11px 6px; }
+}
