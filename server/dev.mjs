@@ -1,15 +1,17 @@
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { GET } from '../api/briefing.mjs';
+import { GET as getBriefing } from '../api/briefing.mjs';
+import { GET as getSection } from '../api/section.mjs';
 
 const api = createServer(async (request, response) => {
-  if (request.url !== '/api/briefing' || request.method !== 'GET') {
+  const url = new URL(request.url, 'http://127.0.0.1:8787');
+  if (request.method !== 'GET' || !['/api/briefing', '/api/section'].includes(url.pathname)) {
     response.writeHead(404).end();
     return;
   }
-  const briefing = await GET();
-  response.writeHead(briefing.status, Object.fromEntries(briefing.headers));
-  response.end(await briefing.text());
+  const result = url.pathname === '/api/section' ? await getSection(new Request(url)) : await getBriefing();
+  response.writeHead(result.status, Object.fromEntries(result.headers));
+  response.end(await result.text());
 });
 api.listen(8787, '127.0.0.1', () => {
   const angular = spawn(process.execPath, [

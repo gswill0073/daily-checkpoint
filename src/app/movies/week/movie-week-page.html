@@ -1,0 +1,38 @@
+@if (week.error()) {
+  <div class="status" role="status">
+    <p>The movie calendar couldn’t load.</p>
+    <button class="card-link" type="button" (click)="week.reload()">Try again <dc-icon name="refresh" /></button>
+  </div>
+} @else if (!week.hasValue()) {
+  <p class="status" role="status">Loading this week’s premieres…</p>
+} @else {
+  <div class="premieres">
+    @for (group of groups(); track group.id) {
+      <section [attr.aria-labelledby]="group.id + '-heading'">
+        <h2 [id]="group.id + '-heading'">{{ group.label }}</h2>
+        @if (group.unavailable) {
+          <p class="status">{{ group.days.length ? 'Some release dates are unavailable from ' + group.source + '.' : group.source + ' is temporarily unavailable.' }}</p>
+        }
+        @for (day of group.days; track day.date) {
+          <h3><time [attr.datetime]="day.date">{{ releaseDay(day.date) }}, {{ releaseDate(day.date) }}</time></h3>
+          <ul>
+            @for (release of day.entries; track release.id) {
+              <li>
+                <a [href]="release.url" target="_blank" rel="noopener noreferrer">{{ release.title }} <dc-icon name="external" /></a>
+                <p>{{ release.platform }}</p>
+              </li>
+            }
+          </ul>
+        } @empty {
+          @if (!group.unavailable) {
+            <p class="status">No premieres listed for this week.</p>
+          }
+        }
+      </section>
+    }
+  </div>
+  <p class="credits">Release dates can change. Sources
+    <a href="https://www.firstshowing.net/schedule/" target="_blank" rel="noopener noreferrer">FirstShowing.net</a>
+    and <a href="https://whentostream.com/" target="_blank" rel="noopener noreferrer">When To Stream</a>.
+  </p>
+}

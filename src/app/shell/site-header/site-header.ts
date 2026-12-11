@@ -19,7 +19,8 @@ export class SiteHeader {
   protected readonly navigation = [
     { key: 'today', text: 'Today' },
     { key: 'this-week', text: 'This Week' },
-    { key: 'upcoming', text: 'Upcoming' }
+    { key: 'upcoming', text: 'Upcoming' },
+    { key: 'movies-this-week', text: 'Movies This Week' }
   ] as const;
 
   private readonly searchToggle = viewChild.required<ElementRef<HTMLButtonElement>>('searchToggle');
