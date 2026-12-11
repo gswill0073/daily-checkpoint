@@ -1,5 +1,7 @@
 import { load } from 'cheerio';
 
+import { addMetascores } from './metascores.mjs';
+import { normalizePlatform } from './release-platforms.mjs';
 import { calendarHome, feeds, podcastFeed, podcastPage } from './sources.mjs';
 
 function clean(value = '') {
@@ -193,12 +195,6 @@ async function getPodcast(now) {
   };
 }
 
-const platformNames = new Map([
-  ['PlayStation 5', 'PS5'], ['PlayStation 4', 'PS4'], ['PlayStation VR2', 'PS VR2'],
-  ['Xbox Series X/S', 'Xbox Series X|S'], ['Xbox Series', 'Xbox Series X|S'],
-  ['Nintendo Switch', 'Switch'], ['Nintendo Switch 2', 'Switch 2']
-]);
-
 async function getReleases(source) {
   const $ = load(await request(source.url));
   const entries = $(source.weekly ? '.view-content .widget-teaser' : '.calendar_entry');
@@ -214,7 +210,7 @@ async function getReleases(source) {
     const date = node.find('time[datetime]').first().attr('datetime')?.slice(0, 10);
     return {
       title: link.text().trim(), url: sourceUrl(link.attr('href'), source.url), date,
-      platforms: [...new Set(platformList.filter(Boolean).map(name => platformNames.get(name) ?? name))],
+      platforms: [...new Set(platformList.filter(Boolean).map(normalizePlatform))],
       image: source.weekly ? sourceUrl(node.find('.widget-image img').attr('src'), source.url) : '',
       sourceUrl: source.url
     };
@@ -271,12 +267,13 @@ export async function collectBriefing() {
   }
 
   const allStories = rank(storiesByFeed.flat(), now);
+  const releases = [...games.values()].sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
   return {
     fetchedAt: now.toISOString(),
     edition: day,
     stories: Object.fromEntries(['gaming', 'coding', 'ai'].map(topic =>
       [topic, allStories.filter(story => story.topic === topic).slice(0, 12)])),
-    releases: [...games.values()].sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title)),
+    releases: await addMetascores(releases),
     podcast,
     unavailableSources: failures.sort()
   };

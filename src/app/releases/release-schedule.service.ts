@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { BriefingService } from '../briefing/briefing.service';
 import { addDays, releaseRange, startOfWeek } from '../shared/dates';
 import type { GameRelease } from './game-release';
+import type { Metascore } from './metascore';
 
 @Injectable({ providedIn: 'root' })
 export class ReleaseScheduleService {
@@ -10,6 +11,7 @@ export class ReleaseScheduleService {
   private readonly allPlatforms = 'All platforms';
 
   readonly platform = this.selectedPlatform.asReadonly();
+  readonly showAllPlatforms = computed(() => this.platform() === this.allPlatforms);
   readonly quickPlatforms: readonly string[] = ['PS5', 'Switch 2', 'PC', this.allPlatforms];
   readonly selectedOtherPlatform = computed(() => this.quickPlatforms.includes(this.platform()) ? '' : this.platform());
   readonly otherPlatforms = computed(() => {
@@ -32,6 +34,17 @@ export class ReleaseScheduleService {
 
   selectPlatform(platform: string): void {
     this.selectedPlatform.set(platform);
+  }
+
+  metascoreFor(release: GameRelease): Metascore | undefined {
+    const scores = release.metascores ?? [];
+    if (!this.showAllPlatforms()) return scores.find(score => score.platform === this.platform());
+
+    for (const platform of this.quickPlatforms) {
+      const score = scores.find(rating => rating.platform === platform);
+      if (score) return score;
+    }
+    return scores[0];
   }
 
   private releasesInRange(start: string, end: string): GameRelease[] {
