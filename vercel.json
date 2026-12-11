@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/daily-checkpoint/browser",
+  "functions": { "api/briefing.mjs": { "maxDuration": 30 } }
+}

@@ -1,1 +1,24 @@
-# daily-checkpoint
+# Daily Checkpoint
+
+A personal briefing for gaming, Java, Angular, and AI, with this week's game releases and a 30-day look ahead. The site fetches its sources when you open or refresh it and shows the latest available headlines and Kinda Funny Games Daily episode.
+
+## Run locally
+
+Use Node.js 22.22.3 or later in the 22 series, or Node.js 24.15.0 or later in the 24 series.
+
+```sh
+npm ci
+npm start
+```
+
+Open [http://localhost:4200](http://localhost:4200). The command starts both the Angular app and a local adapter for the live API. Run `npm run build` for the production Angular build.
+
+## Update the sources
+
+Edit [server/sources.mjs](server/sources.mjs) to add or remove RSS and Atom feeds. Give each entry a unique ID, display name, topic, tag, and feed URL. The API groups similar headlines, links to the publishers, and reports individual source failures while displaying available results. Anthropic's news page and Game Informer's release calendars use source-specific parsers.
+
+Stories and release data are processed in memory per request and held in the open tab. The API response uses `Cache-Control: no-store`. There is no database, saved briefing, scheduled job, or API key. Dates use US Eastern time. The weekly preview and both calendars share a platform filter, with PS5 selected by default and quick choices for Switch 2, PC, and all platforms. The search box filters the current briefing.
+
+## Host the site
+
+Import this repository into Vercel. [vercel.json](vercel.json) builds the Angular frontend and serves `/api/briefing` as a Node function on the same domain. Select Node.js 24.x for the project. GitHub Pages can serve the static frontend, while the live API needs a Node host because several sources disallow direct browser requests.
