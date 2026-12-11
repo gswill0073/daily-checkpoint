@@ -40,6 +40,7 @@ export class App {
   protected readonly searchOpen = signal(false);
   protected readonly expandedTopics = signal<ReadonlySet<Topic>>(new Set());
   private readonly header = viewChild.required(SiteHeader);
+  private readonly search = viewChild.required(StorySearch);
 
   constructor() {
     this.loadView(this.view());
@@ -48,10 +49,16 @@ export class App {
   protected updateNavigation(): void {
     const view = currentView();
     if (this.view() !== view) {
+      this.dismissSearch();
       this.view.set(view);
       this.loadView(view);
       window.scrollTo({ top: 0 });
     }
+  }
+
+  protected selectNavigation(view: SiteView): void {
+    this.dismissSearch();
+    if (this.view() === view) window.scrollTo({ top: 0 });
   }
 
   protected toggleSearch(): void {
@@ -61,6 +68,7 @@ export class App {
       this.loadBriefing();
       this.news.loadNews();
       this.searchOpen.set(true);
+      this.search().open();
     }
   }
 
@@ -91,7 +99,13 @@ export class App {
 
   protected closeSearch(): void {
     if (!this.searchOpen()) return;
-    this.searchOpen.set(false);
+    this.dismissSearch();
     this.header().focusSearchToggle();
+  }
+
+  private dismissSearch(): void {
+    if (!this.searchOpen()) return;
+    this.search().close();
+    this.searchOpen.set(false);
   }
 }

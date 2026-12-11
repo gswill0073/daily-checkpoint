@@ -29,7 +29,7 @@
 .fetched > span { width: 6px; height: 6px; }
 
 @media (max-width: 760px) {
-  .page-intro { padding: 26px 0 19px; }
+  .page-intro { padding: 21px 0 17px; }
   .page-intro h1 { font-size: clamp(37px, 8.8vw, 57px); }
   .page-intro > p:last-of-type:not(.edition) { font-size: 13px; margin-top: 10px; }
   .fetched { position: static; margin-top: 10px; font-size: 10px; }

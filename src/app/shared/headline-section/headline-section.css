@@ -1,0 +1,52 @@
+.headline-section {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+}
+.headline-heading { margin: 0; }
+.headline-toggle {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 840;
+  letter-spacing: -.045em;
+  text-align: left;
+}
+.headline-toggle:focus-visible { outline-offset: -3px; }
+.headline-toggle .mini-icon { --icon-size: 18px; width: 34px; height: 34px; }
+.headline-chevron {
+  --icon-size: 18px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: auto;
+  border-radius: 50%;
+  color: #395e45;
+  background: #eef0e5;
+}
+.headline-toggle[aria-expanded='true'] .headline-chevron > dc-icon { transform: rotate(180deg); }
+.headline-body { padding: 0 14px 12px; }
+.headline-section[data-topic='coding'] .mini-icon { background: #e5ebfb; color: #334d7a; }
+.headline-section[data-topic='ai'] .mini-icon { background: #efe7fa; color: #604273; }
+.headline-section[data-topic='tech'] .mini-icon { background: #e1edf0; color: #275462; }
+.headline-section[data-topic='movies'] .mini-icon { background: #f4e9d8; color: #75502f; }
+.headline-section[data-topic='anime'] .mini-icon { background: #f5e7ef; color: #713d5f; }
+
+@media (hover: hover) {
+  .headline-toggle:hover { background: #f7f7ef; }
+}
+
+@media (max-width: 760px) {
+  .headline-toggle { min-height: 56px; padding-inline: 12px; font-size: 19px; }
+  .headline-body { padding-inline: 12px; }
+}

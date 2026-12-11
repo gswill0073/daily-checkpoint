@@ -13,6 +13,9 @@
   --lime: #e4f46a;
   --mono: 'IBM Plex Mono', monospace;
   --display: 'Fraunces Variable', Georgia, serif;
+  --header-clearance: 80px;
+  --shell-gutter: 40px;
+  scroll-padding-block-start: calc(var(--header-clearance) + env(safe-area-inset-top));
   font-family: 'Manrope Variable', system-ui, sans-serif;
   background: var(--page);
   color: var(--ink);
@@ -27,7 +30,11 @@ a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid #548711; outline-offset: 4px; }
 ::selection { background: var(--lime); color: var(--ink); }
 
-.shell { width: min(1180px, calc(100% - 80px)); margin-inline: auto; }
+.shell {
+  --shell-inset: max(var(--shell-gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+  width: min(1180px, calc(100% - var(--shell-inset) - var(--shell-inset)));
+  margin-inline: auto;
+}
 .eyebrow {
   font: 500 11px/1.4 var(--mono);
   text-transform: uppercase;
@@ -84,13 +91,14 @@ a { color: inherit; text-decoration: none; }
 .disclosure[open] > summary > dc-icon { transform: rotate(180deg); }
 
 @media (max-width: 1040px) {
-  .shell { width: calc(100% - 48px); }
+  :root { --shell-gutter: 24px; }
 }
 
 @media (max-width: 760px) {
-  .shell { width: calc(100% - 30px); }
+  :root { --shell-gutter: 15px; --header-clearance: 110px; }
+  .card-link, .primary-action { min-height: 44px; }
 }
 
 @media (max-width: 355px) {
-  .shell { width: calc(100% - 24px); }
+  :root { --shell-gutter: 12px; }
 }

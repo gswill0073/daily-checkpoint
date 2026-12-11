@@ -1,25 +1,27 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { publishedDate } from '../../shared/dates';
+import { HeadlineSectionState } from '../../shared/headline-section/headline-section-state';
 import { Icon } from '../../shared/icon/icon';
 import { NEWS_TOPICS, type NewsTopic } from '../news-topic';
 import { NewsService } from '../news.service';
 import { StoryPhoto } from '../photo/story-photo';
 
 const SECTION_LABELS = {
-  tech: { title: 'Latest tech', description: 'New hardware, from smart glasses to electric vehicles.' },
-  movies: { title: 'Movies', description: 'Film announcements, trailers, and industry headlines.' },
-  anime: { title: 'Anime', description: 'New seasons, premiere dates, trailers, and streaming news.' }
-} satisfies Record<NewsTopic, { title: string; description: string }>;
+  tech: { title: 'Latest tech', icon: 'device' },
+  movies: { title: 'Movies', icon: 'film' },
+  anime: { title: 'Anime', icon: 'play' }
+} satisfies Record<NewsTopic, { title: string; icon: string }>;
 
 @Component({
   selector: 'dc-news-sections',
   imports: [Icon, StoryPhoto],
   templateUrl: './news-sections.html',
-  styleUrl: './news-sections.css',
+  styleUrls: ['../../shared/headline-section/headline-section.css', './news-sections.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class NewsSections {
   private readonly news = inject(NewsService);
+  protected readonly headlineSections = inject(HeadlineSectionState);
   protected readonly expanded = signal<ReadonlySet<NewsTopic>>(new Set());
   protected readonly publishedDate = publishedDate;
   protected readonly sections = computed(() => NEWS_TOPICS.map(topic => {

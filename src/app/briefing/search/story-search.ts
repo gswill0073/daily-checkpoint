@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { NewsService } from '../../news/news.service';
 import { Icon } from '../../shared/icon/icon';
 import { BriefingService } from '../briefing.service';
@@ -13,7 +13,9 @@ import { BriefingService } from '../briefing.service';
 export class StorySearch {
   private readonly briefing = inject(BriefingService);
   private readonly news = inject(NewsService);
+  private readonly panel = viewChild.required<ElementRef<HTMLElement>>('searchPanel');
   private readonly searchInput = viewChild.required<ElementRef<HTMLInputElement>>('searchInput');
+  private viewportTracking?: AbortController;
   protected readonly query = signal('');
   protected readonly loading = computed(() => this.briefing.loading() || this.news.loadingNews());
 
@@ -29,6 +31,32 @@ export class StorySearch {
   });
 
   constructor() {
-    afterNextRender(() => this.searchInput().nativeElement.focus());
+    inject(DestroyRef).onDestroy(() => this.viewportTracking?.abort());
+  }
+
+  open(): void {
+    const panel = this.panel().nativeElement;
+    panel.hidden = false;
+
+    const viewport = window.visualViewport;
+    if (viewport) {
+      const updateHeight = () => {
+        const available = viewport.offsetTop + viewport.height - panel.getBoundingClientRect().top;
+        panel.style.setProperty('--search-available-height', `${Math.max(0, available - 12)}px`);
+      };
+      this.viewportTracking = new AbortController();
+      const options = { signal: this.viewportTracking.signal, passive: true };
+      viewport.addEventListener('resize', updateHeight, options);
+      viewport.addEventListener('scroll', updateHeight, options);
+      updateHeight();
+    }
+    // Keep focus within the tap handler so iOS can open the keyboard.
+    this.searchInput().nativeElement.focus({ preventScroll: true });
+  }
+
+  close(): void {
+    this.viewportTracking?.abort();
+    this.panel().nativeElement.hidden = true;
+    this.query.set('');
   }
 }
