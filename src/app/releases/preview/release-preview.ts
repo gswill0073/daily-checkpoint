@@ -4,11 +4,12 @@ import { releaseDay } from '../../shared/dates';
 import { Icon } from '../../shared/icon/icon';
 import { PlatformFilter } from '../platform-filter/platform-filter';
 import { ReleaseScheduleService } from '../release-schedule.service';
+import { MetascoreNotice } from '../score-notice/metascore-notice';
 import { ReleaseTitle } from '../title/release-title';
 
 @Component({
   selector: 'dc-release-preview',
-  imports: [Icon, PlatformFilter, ReleaseTitle],
+  imports: [Icon, MetascoreNotice, PlatformFilter, ReleaseTitle],
   templateUrl: './release-preview.html',
   styleUrl: './release-preview.css',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -264,7 +264,7 @@ export async function collectBriefing() {
     Promise.all(feeds.map(feed => attempt(feed.name, () => getStories(feed, now, minimumDate), []))),
     attempt('Kinda Funny Games Daily', () => getPodcast(now), null),
     Promise.all(calendarSources.map(source => attempt(source.name, () => getReleases(source), [])))
-      .then(entries => addMetascores(mergeReleases(entries.flat(), start, end)))
+      .then(entries => addMetascores(mergeReleases(entries.flat(), start, end), now.valueOf() + 13_000))
   ]);
   if (failures.length === feeds.length + calendarSources.length + 1) {
     throw Error('All briefing sources are unavailable');
