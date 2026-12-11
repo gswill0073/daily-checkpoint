@@ -34,7 +34,7 @@
   height: 34px;
   place-content: center;
   border-radius: 9px;
-  color: var(--color-text);
+  color: var(--color-on-accent);
   background: var(--color-accent);
 }
 .navigation { gap: 10px; }

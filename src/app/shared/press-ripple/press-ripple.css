@@ -1,0 +1,26 @@
+:where(button, a[href], summary, select) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.press-ripple {
+  position: fixed;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.press-ripple-wave {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--press-ripple-color, var(--color-accent));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(button, a[href], summary, select) {
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  }
+
+  :where(button:not(:disabled), a[href], summary, select):active {
+    filter: brightness(1.13);
+  }
+}
