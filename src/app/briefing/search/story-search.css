@@ -20,8 +20,8 @@
 .search-field:focus-within { border-color: var(--color-focus); box-shadow: 0 0 0 1px var(--color-focus); }
 .search-field input { outline: 0; padding: 10px 6px; flex: 1; min-width: 0; border: 0; background: transparent; font-size: 16px; }
 .search-results { margin-top: 7px; overflow: auto; overscroll-behavior: contain; }
-.search-results a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-bottom: 1px solid var(--color-divider); padding: 9px 4px; font-size: 14px; gap: 10px; overflow-wrap: anywhere; }
-.search-results a:focus-visible { outline-offset: -2px; }
-.search-results a:hover { text-decoration: underline; }
+.search-results button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; border-bottom: 1px solid var(--color-divider); padding: 9px 4px; font-size: 14px; gap: 10px; overflow-wrap: anywhere; }
+.search-results button:focus-visible { outline-offset: -2px; }
+.search-results dc-icon { flex: none; }
 .search-results small { display: block; color: var(--color-text-muted); font-size: 11px; }
 .search-results p { font-size: 12px; color: var(--color-text-muted); }

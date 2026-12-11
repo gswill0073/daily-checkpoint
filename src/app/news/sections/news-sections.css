@@ -13,7 +13,6 @@
 .tech li:has(dc-story-photo:not(:empty)) h3 { font-size: clamp(19px, 3vw, 29px); letter-spacing: -.03em; }
 .stories .eyebrow { color: var(--color-editorial-accent); margin: 0 0 6px; }
 .stories h3 { font-size: 16px; font-weight: 820; line-height: 1.4; margin: 0; overflow-wrap: anywhere; }
-.stories a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .stories h3 dc-icon { --icon-size: 13px; vertical-align: -.08em; color: var(--color-editorial-accent); }
 .source, .source-status { color: var(--color-text-muted); font-size: 12px; }
 .source { margin: 6px 0 0; }

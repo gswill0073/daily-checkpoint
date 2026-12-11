@@ -1,4 +1,4 @@
-import { parseFeed, rank } from './news-feeds.mjs';
+import { excerpt, parseFeed, rank } from './news-feeds.mjs';
 import { sectionSources } from './section-sources.mjs';
 
 const limits = { tech: 16, movies: 10, anime: 18 };
@@ -31,6 +31,8 @@ export async function collectSection(topic, now = new Date()) {
         title: item.title,
         url: item.url,
         published: item.published,
+        summary: excerpt(item.description, item.title),
+        content: item.content,
         image: item.image
       }));
   }));

@@ -12,7 +12,8 @@ export const feeds = [
   { id: 'java', name: 'Inside Java', topic: 'coding', tag: 'Java', url: 'https://inside.java/feed.xml' },
   { id: 'spring', name: 'Spring Blog', topic: 'coding', tag: 'Spring', url: 'https://spring.io/blog.atom' },
   { id: 'angular', name: 'Angular Blog', topic: 'coding', tag: 'Angular', url: 'https://blog.angular.dev/feed' },
-  { id: 'angular-releases', name: 'Angular Releases', topic: 'coding', tag: 'Angular', url: 'https://github.com/angular/angular/releases.atom' },
+  { id: 'angular-releases', name: 'Angular Releases', topic: 'coding', tag: 'Angular', url: 'https://github.com/angular/angular/releases.atom',
+    readerLicense: 'licenses/angular.txt' },
   { id: 'openai', name: 'OpenAI', topic: 'ai', tag: 'OpenAI', url: 'https://openai.com/news/rss.xml' },
   { id: 'deepmind', name: 'Google DeepMind', topic: 'ai', tag: 'Google', url: 'https://deepmind.google/blog/rss.xml' },
   { id: 'anthropic', name: 'Anthropic', topic: 'ai', tag: 'Anthropic', url: 'https://www.anthropic.com/news' }

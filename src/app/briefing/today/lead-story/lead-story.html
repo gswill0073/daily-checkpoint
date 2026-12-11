@@ -5,9 +5,9 @@
       <p class="hero-kicker eyebrow"><dc-icon name="target" /> Top story <span></span> {{ story.tag }}</p>
       <h2>{{ story.title }}</h2>
       @if (story.summary) { <p class="hero-summary">{{ story.summary }}</p> }
-      <a class="primary-action" [href]="story.url" target="_blank" rel="noopener noreferrer">
-        Read the story <dc-icon name="external" />
-      </a>
+      <button class="primary-action" type="button" [dcReadStory]="story">
+        Read the story <dc-icon name="arrow" />
+      </button>
     } @else if (loading()) {
       <p class="hero-kicker eyebrow"><dc-icon name="target" /> Top story</p>
       <div class="skeleton headline-skeleton" aria-hidden="true"></div>

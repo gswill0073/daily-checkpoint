@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { Icon } from '../../../shared/icon/icon';
+import { ReadStory } from '../../reader/read-story';
 import type { Story } from '../../stories/story';
 
 @Component({
   selector: 'dc-lead-story',
-  imports: [Icon],
+  imports: [Icon, ReadStory],
   templateUrl: './lead-story.html',
   styleUrl: './lead-story.css',
   changeDetection: ChangeDetectionStrategy.OnPush

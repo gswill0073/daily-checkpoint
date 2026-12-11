@@ -2,7 +2,7 @@ import { load } from 'cheerio';
 
 import { mergeExpansions, parseExpansions } from './expansion-calendar.mjs';
 import { addMetascores } from './metascores.mjs';
-import { clean, isoDate, parseFeed, rank } from './news-feeds.mjs';
+import { clean, excerpt, isoDate, parseFeed, rank } from './news-feeds.mjs';
 import { normalizePlatform } from './release-platforms.mjs';
 import { sourceUrl } from './source-url.mjs';
 import { calendarHome, expansionCalendar, feeds, podcastFeed, podcastPage } from './sources.mjs';
@@ -72,15 +72,6 @@ function contextFor(feed, title) {
   return '';
 }
 
-function excerpt(description, title) {
-  if (!description || description === '{}' || description === title) return '';
-  const words = description.split(/\s+/);
-  if (words.length <= 23) return description;
-  const firstSentence = description.match(/^.+?[.!?](?=\s|$)/)?.[0];
-  if (firstSentence && firstSentence.split(/\s+/).length <= 23) return firstSentence;
-  return words.slice(0, 23).join(' ').replace(/[,;:]$/, '') + '…';
-}
-
 async function getStories(feed, now, minimumDate) {
   const body = await request(feed.url);
   const items = feed.id === 'anthropic' ? parseAnthropic(body, feed) : parseFeed(body, feed);
@@ -97,6 +88,7 @@ async function getStories(feed, now, minimumDate) {
       id: item.url, sourceId: feed.id, source: feed.name, topic: feed.topic, tag: feed.tag,
       title, url: item.url, published: item.published,
       summary: excerpt(item.description, item.title),
+      content: item.content,
       why: contextFor(feed, title)
     };
   });

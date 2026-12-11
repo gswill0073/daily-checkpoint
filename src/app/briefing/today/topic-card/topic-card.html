@@ -13,14 +13,18 @@
         @for (story of visibleStories(); track story.id) {
           <article class="story">
             <div class="story-meta"><span>{{ story.source }}</span><time [attr.datetime]="story.published">{{ publishedDate(story.published) }}</time></div>
-            <h4><a [href]="story.url" target="_blank" rel="noopener noreferrer">{{ story.title }} <dc-icon name="external" /></a></h4>
+            <h4><button class="headline-link" type="button" [dcReadStory]="story">{{ story.title }} <dc-icon name="arrow" /></button></h4>
             @if (story.summary) { <p>{{ story.summary }}</p> }
             @if (story.why || story.related.length) {
               <details class="disclosure">
                 <summary>{{ story.why ? 'Why it matters' : 'More coverage' }} <dc-icon name="chevron" /></summary>
                 @if (story.why) { <p>{{ story.why }}</p> }
                 @for (link of story.related; track link.url) {
-                  <a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.source }} <dc-icon name="external" /></a>
+                  @if ('title' in link) {
+                    <button class="headline-link" type="button" [dcReadStory]="link">{{ link.source }} <dc-icon name="arrow" /></button>
+                  } @else {
+                    <a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.source }} <dc-icon name="external" /></a>
+                  }
                 }
               </details>
             }

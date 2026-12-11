@@ -4,10 +4,9 @@
 .story-meta time { white-space: nowrap; }
 .story h4 { font-size: 15px; letter-spacing: -.026em; line-height: 1.4; margin: 6px 0 0; font-weight: 820; }
 .story h4 dc-icon { --icon-size: 13px; vertical-align: -.12em; }
-.story h4 a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .story p { margin: 5px 0 0; font-size: 13px; line-height: 1.56; color: var(--color-text-muted); }
 .story details { font-size: 12px; margin-top: 7px; color: var(--color-story-details); }
-.story details a { display: inline-flex; align-items: center; gap: 3px; text-decoration: underline; text-underline-offset: 3px; margin: 6px 8px 0 0; --icon-size: 12px; }
+.story details :is(a, button) { display: inline-flex; align-items: center; gap: 3px; text-decoration: underline; text-underline-offset: 3px; margin: 6px 8px 0 0; --icon-size: 12px; }
 
 @media (max-width: 760px) {
   .story h4 { font-size: 16px; }
