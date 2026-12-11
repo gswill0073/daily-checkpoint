@@ -4,7 +4,7 @@
     <div><h2 id="week-preview">This Week</h2><p>{{ schedule.weekLabel() }} · Game releases</p></div>
   </div>
   <dc-platform-filter [compact]="true" />
-  <dc-metascore-notice [hasScores]="hasMetascores()" />
+  <dc-metascore-notice [hasScores]="hasMetascores()" [hasOtherReviews]="hasGameInformerScores()" />
   <div class="week-items">
     @for (release of previewReleases(); track release.id) {
       <a class="week-item" [href]="release.url" target="_blank" rel="noopener noreferrer">
@@ -20,7 +20,14 @@
     }
   </div>
   <a href="#this-week" class="card-link">View release calendar <dc-icon name="arrow" /></a>
-  @if (hasMetascores()) {
-    <p class="score-credit">Metacritic scores via <a href="https://rawg.io/" target="_blank" rel="noopener noreferrer">RAWG</a>.</p>
+  @if (hasMetascores() || hasGameInformerScores()) {
+    <p class="score-credit">
+      @if (hasMetascores()) {
+        Metacritic scores via <a href="https://rawg.io/" target="_blank" rel="noopener noreferrer">RAWG</a>.
+      }
+      @if (hasGameInformerScores()) {
+        GI scores from <a href="https://gameinformer.com/this-week" target="_blank" rel="noopener noreferrer">Game Informer</a>.
+      }
+    </p>
   }
 </section>

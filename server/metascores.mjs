@@ -109,23 +109,35 @@ function platformForScore(entry) {
 }
 
 function scoresForRelease(release, game) {
-  if (!Array.isArray(game?.metacritic_platforms) || !matchesTitle(release, game)) return [];
+  if (!matchesTitle(release, game)) return [];
 
   const scores = new Map();
-  for (const entry of game.metacritic_platforms) {
+  const platforms = Array.isArray(game.platforms) ? game.platforms : [];
+  const platformScores = Array.isArray(game.metacritic_platforms) ? game.metacritic_platforms : [];
+  for (const entry of platformScores) {
     const platform = platformForScore(entry);
     const score = entry?.metascore;
-    if (!release.platforms.includes(platform) || !Number.isInteger(score) || score < 0 || score > 100) continue;
-
-    // Reject a same-name edition with a different release year on this platform.
-    const platformRelease = Array.isArray(game.platforms) && game.platforms.find(item =>
-      normalizePlatform(item?.platform?.name ?? '') === platform);
-    const releaseDate = platformRelease?.released_at;
-    if (/^\d{4}-\d{2}-\d{2}$/.test(releaseDate) && releaseDate.slice(0, 4) !== release.date.slice(0, 4)) continue;
-
+    if (!platform || !Number.isInteger(score) || score < 0 || score > 100) continue;
     scores.set(platform, score);
   }
-  return [...scores].map(([platform, score]) => ({ platform, score }));
+
+  // RAWG sometimes supplies a Metascore in the game summary independently of its platform list.
+  if (Number.isInteger(game.metacritic) && game.metacritic > 0 && game.metacritic <= 100) {
+    const platform = platformForScore({ url: game.metacritic_url }) || null;
+    if (platform ? !scores.has(platform) : !scores.size) scores.set(platform, game.metacritic);
+  }
+
+  return [...scores].map(([platform, score]) => {
+    const result = { platform, score };
+    if (!platform) return { ...result, reference: true };
+
+    const platformRelease = platforms.find(item => normalizePlatform(item?.platform?.name ?? '') === platform);
+    const releaseDate = platformRelease?.released_at;
+    const year = /^\d{4}-\d{2}-\d{2}$/.test(releaseDate) ? releaseDate.slice(0, 4) : null;
+    if (release.platforms.includes(platform) && (!year || year === release.date.slice(0, 4))) return result;
+
+    return { ...result, reference: true, ...(year ? { year } : {}) };
+  });
 }
 
 function lookupFailure(statuses) {
@@ -160,7 +172,8 @@ async function fillScoreCache(items, key, deadline) {
 
       for (const item of group) {
         const scores = game === noGame ? [] : scoresForRelease(item.release, game);
-        const refreshAfter = Date.now() + (scores.length === item.release.platforms.length
+        const matchedPlatforms = scores.filter(score => !score.reference).length;
+        const refreshAfter = Date.now() + (matchedPlatforms === item.release.platforms.length
           ? scoredTtlSeconds : incompleteTtlSeconds) * 1_000;
         scoresByKey.set(item.cacheKey, scores);
         writes.push(writeMetascoreCache(item.cacheKey, { scores, refreshAfter }, scores.length
@@ -222,7 +235,7 @@ export async function addMetascores(releases, deadline = Date.now() + lookupBudg
 
   const scoredReleases = items.map(({ release, cacheKey, cached }) => {
     const metascores = freshScores.get(cacheKey) ?? cached?.scores;
-    return metascores?.length ? { ...release, metascores } : release;
+    return metascores === undefined ? release : { ...release, metascores };
   });
   if (status !== 'rate-limited' && scoredReleases.some(release => release.metascores?.length)) status = 'available';
   return { releases: scoredReleases, status };

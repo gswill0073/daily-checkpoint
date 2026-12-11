@@ -29,6 +29,8 @@ export class ReleaseCalendar {
     ? this.schedule.upcomingReleases() : this.schedule.weeklyReleases());
   protected readonly releaseCount = computed(() => this.releases().length);
   protected readonly hasMetascores = computed(() => this.releases().some(release => this.schedule.metascoreFor(release)));
+  protected readonly hasGameInformerScores = computed(() => this.releases().some(release =>
+    release.gameInformerScore !== undefined && !release.metascores?.length));
   protected readonly releaseGroups = computed(() => {
     const groups = new Map<string, GameRelease[]>();
     for (const release of this.releases()) {

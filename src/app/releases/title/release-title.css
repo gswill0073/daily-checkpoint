@@ -30,6 +30,11 @@ strong {
 
 .score-source, .score-platform { font-size: 9px; }
 
+.review-badge {
+  background: #efefe8;
+  color: var(--muted);
+}
+
 .score-description {
   position: absolute;
   width: 1px;
