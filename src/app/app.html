@@ -24,6 +24,26 @@
   </div>
 </header>
 
+<ng-template #platformControls let-compact="compact">
+  <div class="platform-controls">
+    <div class="platform-chips" role="group" aria-label="Release platform">
+      @for (name of quickPlatforms; track name) {
+        <button type="button" [attr.aria-pressed]="platform() === name" (click)="platform.set(name)">
+          {{ name }}
+        </button>
+      }
+    </div>
+    @if ((!compact && otherPlatforms().length) || selectedOtherPlatform()) {
+      <select aria-label="Other release platforms" (change)="platform.set($any($event.target).value)">
+        <option value="" [selected]="!selectedOtherPlatform()" disabled>Other platforms</option>
+        @for (name of otherPlatforms(); track name) {
+          <option [value]="name" [selected]="platform() === name">{{ name }}</option>
+        }
+      </select>
+    }
+  </div>
+</ng-template>
+
 <main class="shell" id="main">
   @if (searchOpen()) {
     <section class="search-panel" aria-label="Search headlines">
@@ -102,15 +122,16 @@
           <div class="mini-icon lime"><dc-icon name="calendar" /></div>
           <div><h2 id="week-preview">This Week</h2><p>{{ weekLabel() }} · Game releases</p></div>
         </div>
+        <ng-container [ngTemplateOutlet]="platformControls" [ngTemplateOutletContext]="{ compact: true }" />
         <div class="week-items">
-          @for (release of preferredReleases(); track release.id) {
+          @for (release of previewReleases(); track release.id) {
             <a class="week-item" [href]="release.url" target="_blank" rel="noopener noreferrer">
               <span class="date-badge"><small>{{ releaseDay(release.date) }}</small>{{ release.date.slice(-2) }}</span>
               <span class="release-caption"><strong>{{ release.title }}</strong><small>{{ platformSummary(release.platforms) }}</small></span>
               <dc-icon name="external" />
             </a>
           } @empty {
-            <p class="empty">{{ loading() ? 'Checking the release calendar…' : 'No dated releases are listed for this week.' }}</p>
+            <p class="empty" role="status">{{ loading() ? 'Checking the release calendar…' : 'No releases match this week’s platform filter.' }}</p>
           }
         </div>
         <a href="#this-week" class="card-link">View release calendar <dc-icon name="arrow" /></a>
@@ -170,22 +191,13 @@
     </section>
   } @else {
     <section class="calendar-board" aria-label="Game release calendar">
-      <div class="calendar-toolbar">
-        <div class="calendar-total">
-          <span class="mini-icon lime"><dc-icon name="calendar" /></span>
-          <span><strong>{{ view() === 'upcoming' ? 'Upcoming games' : 'Games this week' }}</strong>
-            <small aria-live="polite">{{ loading() ? 'Checking the calendar…' : releaseCount() + (releaseCount() === 1 ? ' release' : ' releases') }}</small>
-          </span>
-        </div>
-        <label class="platform-filter">Platform
-          <select (change)="platform.set($any($event.target).value)">
-            <option value="All" [selected]="platform() === 'All'">All platforms</option>
-            @for (name of calendarPlatforms(); track name) {
-              <option [value]="name" [selected]="platform() === name">{{ name }}</option>
-            }
-          </select>
-        </label>
+      <div class="calendar-total">
+        <span class="mini-icon lime"><dc-icon name="calendar" /></span>
+        <span><strong>{{ view() === 'upcoming' ? 'Upcoming games' : 'Games this week' }}</strong>
+          <small aria-live="polite">{{ loading() ? 'Checking the calendar…' : releaseCount() + (releaseCount() === 1 ? ' release' : ' releases') }}</small>
+        </span>
       </div>
+      <ng-container [ngTemplateOutlet]="platformControls" />
       @for (group of releaseGroups(); track group.date) {
         <section class="release-group">
           <h2><time [attr.datetime]="group.date">{{ releaseDay(group.date) }}, {{ releaseDate(group.date) }}</time>

@@ -241,13 +241,25 @@ details[open] summary > dc-icon { transform: rotate(180deg); }
 .story details a { display: inline-flex; align-items: center; gap: 3px; text-decoration: underline; text-underline-offset: 3px; margin: 6px 8px 0 0; --icon-size: 12px; }
 
 .calendar-board { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); padding: 17px 22px 6px; }
-.calendar-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 10px; }
 .calendar-total { display: flex; align-items: center; gap: 11px; }
 .calendar-total > span:last-child { display: grid; }
 .calendar-total strong { font-size: 18px; font-weight: 840; letter-spacing: -.035em; }
 .calendar-total small, .calendar-source { color: var(--muted); font-size: 12px; }
-.platform-filter { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 750; }
-.platform-filter select { border-radius: 6px; padding: 7px 8px; border: 1px solid var(--line); background: var(--page); min-height: 37px; }
+.platform-controls, .platform-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.platform-controls { gap: 8px; margin: 3px 0 8px; }
+.calendar-board .platform-controls { justify-content: space-between; margin-top: 13px; }
+.platform-chips button, .platform-controls select {
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--page);
+  font-size: 12px;
+  font-weight: 750;
+}
+.platform-chips button:hover { border-color: #849581; }
+.platform-chips button[aria-pressed='true'] { border-color: var(--green); background: var(--green); color: white; }
+.platform-controls select { padding-right: 6px; }
 .release-group { margin: 16px 0 12px; }
 .release-group h2 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 10px; border-radius: 6px; background: #eff0e6; font-size: 13px; font-weight: 800; }
 .release-group h2 > span { background: var(--lime); border-radius: 4px; padding: 2px 6px; font-size: 10px; }
@@ -304,6 +316,7 @@ details[open] summary > dc-icon { transform: rotate(180deg); }
   .hero h2 { line-height: 1.04; font-size: clamp(27px, 5.8vw, 40px); }
   .hero-summary { font-size: 13px; }
   .week-card { padding: 13px 15px 11px; }
+  .platform-chips button, .platform-controls select { min-height: 44px; }
   .podcast { gap: 8px; flex-wrap: wrap; margin-top: 12px; padding: 10px; }
   .podcast-icon { width: 34px; height: 34px; --icon-size: 16px; }
   .podcast-text { flex: 1 0 calc(100% - 42px); }
@@ -318,7 +331,6 @@ details[open] summary > dc-icon { transform: rotate(180deg); }
   .shell { width: calc(100% - 24px); }
   .page-intro h1 { font-size: 35px; }
   .hero-content { max-width: 94%; }
-  .platform-filter { display: grid; gap: 3px; }
   .site-footer { align-items: flex-start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {

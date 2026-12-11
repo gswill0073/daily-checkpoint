@@ -17,7 +17,7 @@ Open [http://localhost:4200](http://localhost:4200). The command starts both the
 
 Edit [server/sources.mjs](server/sources.mjs) to add or remove RSS and Atom feeds. Give each entry a unique ID, display name, topic, tag, and feed URL. The API groups similar headlines, links to the publishers, and reports individual source failures while displaying available results. Anthropic's news page and Game Informer's release calendars use source-specific parsers.
 
-Stories and release data are processed in memory per request and held in the open tab. The API response uses `Cache-Control: no-store`. There is no database, saved briefing, scheduled job, or API key. Dates use US Eastern time, and the release calendar opens with PS5 selected. The search box filters the current briefing.
+Stories and release data are processed in memory per request and held in the open tab. The API response uses `Cache-Control: no-store`. There is no database, saved briefing, scheduled job, or API key. Dates use US Eastern time. The weekly preview and both calendars share a platform filter, with PS5 selected by default and quick choices for Switch 2, PC, and all platforms. The search box filters the current briefing.
 
 ## Host the site
 

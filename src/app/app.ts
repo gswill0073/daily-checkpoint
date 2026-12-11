@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, HostListener, signal } from '@angular/core';
 import { Icon } from './icons';
 
@@ -66,7 +67,7 @@ function urlView(): View {
 
 @Component({
   selector: 'dc-root',
-  imports: [Icon],
+  imports: [Icon, NgTemplateOutlet],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -88,7 +89,16 @@ export class App {
   readonly error = signal('');
   readonly searchOpen = signal(false);
   readonly query = signal('');
+  readonly allPlatforms = 'All platforms';
+  readonly quickPlatforms = ['PS5', 'Switch 2', 'PC', this.allPlatforms];
   readonly platform = signal('PS5');
+  readonly selectedOtherPlatform = computed(() => this.quickPlatforms.includes(this.platform()) ? '' : this.platform());
+  readonly otherPlatforms = computed(() => {
+    const available = (this.briefing()?.releases ?? []).flatMap(release => release.platforms);
+    return [...new Set([...available, this.selectedOtherPlatform()])]
+      .filter(name => name && !this.quickPlatforms.includes(name))
+      .sort((a, b) => a.localeCompare(b));
+  });
   readonly expandedTopics = signal<ReadonlySet<Topic>>(new Set());
   readonly edition = computed(() => this.briefing()?.edition ?? dateKey.format(new Date()));
   readonly titleDate = computed(() => editionDate.format(fromKey(this.edition())));
@@ -110,10 +120,8 @@ export class App {
     return data?.stories.gaming[0] ?? data?.stories.coding[0] ?? data?.stories.ai[0] ?? null;
   });
   readonly weeklyReleases = computed(() => this.releasesInRange(this.weekStart(), this.weekEnd()));
-  readonly preferredReleases = computed(() => {
-    const weekly = this.weeklyReleases();
-    const preferred = weekly.filter(release => release.platforms.includes('PS5'));
-    const candidates = preferred.length ? preferred : weekly;
+  readonly previewReleases = computed(() => {
+    const candidates = this.releasesForPlatform(this.weeklyReleases());
     const today = this.edition();
     const ordered = [
       ...candidates.filter(release => release.date >= today),
@@ -124,13 +132,9 @@ export class App {
   });
   readonly calendarReleases = computed(() => this.view() === 'upcoming'
     ? this.releasesInRange(this.upcomingStart(), this.upcomingEnd()) : this.weeklyReleases());
-  readonly calendarPlatforms = computed(() => ['PS5', ...new Set(
-    this.calendarReleases().flatMap(release => release.platforms).filter(name => name !== 'PS5')
-  )].sort((a, b) => a === 'PS5' ? -1 : b === 'PS5' ? 1 : a.localeCompare(b)));
   readonly releaseGroups = computed(() => {
     const groups = new Map<string, Release[]>();
-    for (const release of this.calendarReleases()) {
-      if (this.platform() !== 'All' && !release.platforms.includes(this.platform())) continue;
+    for (const release of this.releasesForPlatform(this.calendarReleases())) {
       const items = groups.get(release.date) ?? [];
       items.push(release);
       groups.set(release.date, items);
@@ -156,7 +160,6 @@ export class App {
   updateNavigation(): void {
     if (this.view() !== urlView()) {
       this.view.set(urlView());
-      if (!this.calendarPlatforms().includes(this.platform()) && this.platform() !== 'All') this.platform.set('PS5');
       window.scrollTo({ top: 0 });
     }
   }
@@ -186,7 +189,6 @@ export class App {
       const response = await fetch('api/briefing', { cache: 'no-store', signal: AbortSignal.timeout(15_000) });
       if (!response.ok) throw Error('Briefing unavailable');
       this.briefing.set(await response.json() as Briefing);
-      if (!this.calendarPlatforms().includes(this.platform()) && this.platform() !== 'All') this.platform.set('PS5');
     } catch {
       this.error.set('The sources didn’t respond. Try loading the briefing again.');
     } finally {
@@ -226,6 +228,11 @@ export class App {
 
   platformSummary(platforms: string[]): string {
     return platforms.slice(0, 3).join(' · ') + (platforms.length > 3 ? ` +${platforms.length - 3}` : '');
+  }
+
+  private releasesForPlatform(releases: Release[]): Release[] {
+    const selected = this.platform();
+    return selected === this.allPlatforms ? releases : releases.filter(release => release.platforms.includes(selected));
   }
 
   private releasesInRange(start: string, end: string): Release[] {
