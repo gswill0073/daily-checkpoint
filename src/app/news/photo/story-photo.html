@@ -1,0 +1,8 @@
+@if (visible()) {
+  <figure>
+    <div class="media">
+      <img [ngSrc]="photo().url" fill alt="" referrerpolicy="no-referrer" (error)="failedUrl.set(photo().url)">
+    </div>
+    <figcaption>{{ photo().credit }}</figcaption>
+  </figure>
+}

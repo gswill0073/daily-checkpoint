@@ -1,0 +1,41 @@
+:host { display: block; }
+.news-section { margin-top: 33px; }
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 10px 20px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+}
+.section-header h2 { margin: 0; font: 760 clamp(26px, 4vw, 34px)/1.05 var(--display); letter-spacing: -.045em; }
+.section-header p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+.section-header .card-link { flex: none; }
+.stories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
+.stories li { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.stories article { padding: 13px 15px 14px; }
+.tech li:has(dc-story-photo:not(:empty)) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
+  align-items: center;
+}
+.tech li:has(dc-story-photo:not(:empty)) article { padding: clamp(15px, 3vw, 32px); }
+.tech li:has(dc-story-photo:not(:empty)) h3 { font-size: clamp(19px, 3vw, 29px); letter-spacing: -.03em; }
+.stories .eyebrow { color: #3d6046; margin: 0 0 6px; }
+.stories h3 { font-size: 16px; font-weight: 820; line-height: 1.4; margin: 0; overflow-wrap: anywhere; }
+.stories a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.stories h3 dc-icon { --icon-size: 13px; vertical-align: -.08em; color: #3d6046; }
+.source, .source-status { color: var(--muted); font-size: 12px; }
+.source { margin: 6px 0 0; }
+.source-status { margin: 9px 0 0; }
+.status { padding: 12px 14px; margin: 0; color: var(--muted); border: 1px solid var(--line); border-radius: 9px; font-size: 13px; }
+.status p { margin: 0; }
+.expand { min-height: 44px; }
+.expand[aria-expanded="true"] dc-icon { transform: rotate(180deg); }
+
+@media (max-width: 520px) {
+  .section-header { align-items: flex-start; flex-direction: column; }
+  .stories, .tech li:has(dc-story-photo:not(:empty)) { grid-template-columns: 1fr; }
+}

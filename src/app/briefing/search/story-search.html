@@ -2,12 +2,12 @@
   <label for="story-query">Search headlines</label>
   <div class="search-field">
     <dc-icon name="search" />
-    <input id="story-query" #searchInput placeholder="A game, framework, or AI model" type="search"
+    <input id="story-query" #searchInput placeholder="A title, product, or topic" type="search"
            [value]="query()" (input)="query.set(searchInput.value)">
   </div>
   @if (query().trim()) {
     <div class="search-results" aria-live="polite">
-      @for (story of matches(); track story.id) {
+      @for (story of matches(); track story.topic + story.id) {
         <a [href]="story.url" target="_blank" rel="noopener noreferrer">
           <span><small>{{ story.source }}</small>{{ story.title }}</span><dc-icon name="external" />
         </a>

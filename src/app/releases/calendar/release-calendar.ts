@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { BriefingService } from '../../briefing/briefing.service';
 import { releaseDate, releaseDay } from '../../shared/dates';
 import { Icon } from '../../shared/icon/icon';
-import type { SiteView } from '../../shell/site-view';
 import type { GameRelease } from '../game-release';
 import { PlatformFilter } from '../platform-filter/platform-filter';
 import { ReleaseScheduleService } from '../release-schedule.service';
+import type { ReleaseView } from '../release-view';
 import { MetascoreNotice } from '../score-notice/metascore-notice';
 import { ReleaseTitle } from '../title/release-title';
 
@@ -17,7 +17,7 @@ import { ReleaseTitle } from '../title/release-title';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ReleaseCalendar {
-  readonly view = input.required<Exclude<SiteView, 'today'>>();
+  readonly view = input.required<ReleaseView>();
 
   private readonly schedule = inject(ReleaseScheduleService);
   protected readonly loading = inject(BriefingService).loading;

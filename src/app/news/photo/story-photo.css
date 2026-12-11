@@ -1,0 +1,4 @@
+figure { margin: 0; }
+.media { position: relative; aspect-ratio: 16 / 10; background: #edf0e5; }
+.media img { object-fit: contain; }
+figcaption { padding: 6px 14px; color: var(--muted); font-size: 11px; }

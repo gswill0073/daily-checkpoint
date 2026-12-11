@@ -52,8 +52,8 @@
 @media (max-width: 760px) {
   .header-inner { grid-template-columns: 1fr auto; gap: 1px 9px; padding-block: 9px 7px; }
   .brand { font-size: 18px; }
-  .navigation { grid-row: 2; grid-column: span 2; justify-content: center; gap: 6px; padding-top: 7px; border-top: 1px solid #34493d; margin-top: 6px; }
-  .navigation a { padding: 7px 13px; }
+  .navigation { grid-row: 2; grid-column: span 2; justify-content: center; flex-wrap: wrap; gap: 4px; padding-top: 7px; border-top: 1px solid #34493d; margin-top: 6px; }
+  .navigation a { padding: 7px 8px; font-size: 12px; }
   .header-actions { grid-row: 1; grid-column: 2; gap: 5px; }
   .icon-button { width: 36px; height: 36px; }
 }

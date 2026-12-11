@@ -1,7 +1,7 @@
 @let currentView = view();
 
-<dc-site-header [view]="currentView" [searchOpen]="searchOpen()" [loading]="briefing.loading()"
-                (searchToggled)="toggleSearch()" (refreshRequested)="briefing.refresh()" />
+<dc-site-header [view]="currentView" [searchOpen]="searchOpen()" [loading]="loading()"
+                (searchToggled)="toggleSearch()" (refreshRequested)="refresh()" />
 
 <main class="shell" id="main">
   @if (searchOpen()) {
@@ -10,7 +10,13 @@
 
   <dc-page-intro [view]="currentView" />
 
-  @if (briefing.error(); as error) {
+  @if (currentView === 'movies-this-week') {
+    @defer (on immediate) {
+      <dc-movie-week />
+    } @placeholder {
+      <p class="empty" role="status">Loading this week’s premieres…</p>
+    }
+  } @else if (briefing.error(); as error) {
     <section class="notice" role="alert">
       <p>{{ error }}</p>
       <button type="button" class="primary-action" (click)="briefing.refresh()">Try again <dc-icon name="refresh" /></button>
@@ -21,7 +27,13 @@
     <dc-release-calendar [view]="currentView" />
   }
 
-  @if (briefing.data()?.unavailableSources; as unavailableSources) {
+  @if (currentView === 'today') {
+    @defer (on idle) {
+      <dc-news-sections />
+    }
+  }
+
+  @if (currentView !== 'movies-this-week' && briefing.data()?.unavailableSources; as unavailableSources) {
     @if (unavailableSources.length) {
       <details class="source-status disclosure">
         <summary>Some sources are unavailable <dc-icon name="chevron" /></summary>
@@ -33,5 +45,5 @@
 
 <footer class="site-footer shell">
   <a href="#today"><dc-icon name="target" /> Daily Checkpoint</a>
-  <span>Fetched live from the linked sources.</span>
+  <span>Headlines and releases from the linked publishers.</span>
 </footer>
