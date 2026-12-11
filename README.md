@@ -23,7 +23,7 @@ Stories and release data are processed in memory per request and held in the ope
 
 Get a hobby API key from [RAWG](https://rawg.io/apidocs) and set `RAWG_API_KEY` as a server-side environment variable. In Vercel, add it under the project's **Settings → Environment Variables** for Production and optionally Preview. Deploy after saving the variable. For local development, export it in the shell before running `npm start`.
 
-The game lists show the selected platform's critic score when RAWG has a matching listing. In **All platforms**, the badge identifies the scored platform and prefers PS5, then Switch 2, then PC. The calendar and briefing remain usable without a key or when score lookups fail.
+The game lists show the selected platform's critic score when RAWG has a matching listing. In **All platforms**, the badge identifies the scored platform and prefers PS5, then Switch 2, then PC. If badges are missing, open `/api/briefing` and check `metascoreStatus`. It reports whether scores matched, the deployment is missing the key, RAWG rejected or rate-limited the request, or the provider failed or timed out.
 
 ## Host the site
 

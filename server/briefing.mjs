@@ -217,6 +217,19 @@ async function getReleases(source) {
   }).get().filter(entry => entry.title && entry.url && /^\d{4}-\d{2}-\d{2}$/.test(entry.date ?? '') && entry.platforms.length);
 }
 
+function mergeReleases(releases, start, end) {
+  const games = new Map();
+  for (const entry of releases) {
+    if (entry.date < start || entry.date > end) continue;
+    const id = `${entry.url}:${entry.date}`;
+    const existing = games.get(id);
+    games.set(id, existing
+      ? { ...existing, platforms: [...new Set([...existing.platforms, ...entry.platforms])] }
+      : { ...entry, id });
+  }
+  return [...games.values()].sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
+}
+
 const editionFormat = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'America/Kentucky/Louisville', year: 'numeric', month: '2-digit', day: '2-digit'
 });
@@ -247,33 +260,28 @@ export async function collectBriefing() {
       return fallback;
     }
   }
-  const [storiesByFeed, podcast, releasesByCalendar] = await Promise.all([
+  const [storiesByFeed, podcast, calendar] = await Promise.all([
     Promise.all(feeds.map(feed => attempt(feed.name, () => getStories(feed, now, minimumDate), []))),
     attempt('Kinda Funny Games Daily', () => getPodcast(now), null),
     Promise.all(calendarSources.map(source => attempt(source.name, () => getReleases(source), [])))
+      .then(entries => addMetascores(mergeReleases(entries.flat(), start, end)))
   ]);
   if (failures.length === feeds.length + calendarSources.length + 1) {
     throw Error('All briefing sources are unavailable');
   }
 
-  const games = new Map();
-  for (const entry of releasesByCalendar.flat()) {
-    if (entry.date < start || entry.date > end) continue;
-    const id = `${entry.url}:${entry.date}`;
-    const existing = games.get(id);
-    games.set(id, existing
-      ? { ...existing, platforms: [...new Set([...existing.platforms, ...entry.platforms])] }
-      : { ...entry, id });
+  if (['access-rejected', 'rate-limited', 'timed-out', 'provider-unavailable'].includes(calendar.status)) {
+    failures.push('RAWG · Metacritic scores');
   }
 
   const allStories = rank(storiesByFeed.flat(), now);
-  const releases = [...games.values()].sort((a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
   return {
     fetchedAt: now.toISOString(),
     edition: day,
     stories: Object.fromEntries(['gaming', 'coding', 'ai'].map(topic =>
       [topic, allStories.filter(story => story.topic === topic).slice(0, 12)])),
-    releases: await addMetascores(releases),
+    releases: calendar.releases,
+    metascoreStatus: calendar.status,
     podcast,
     unavailableSources: failures.sort()
   };
