@@ -8,6 +8,7 @@ import { NewsSections } from './news/sections/news-sections';
 import { NewsService } from './news/news.service';
 import { ReleaseCalendar } from './releases/calendar/release-calendar';
 import { Icon } from './shared/icon/icon';
+import { PressRipple } from './shared/press-ripple/press-ripple';
 import { PageIntro } from './shell/page-intro/page-intro';
 import { SiteHeader } from './shell/site-header/site-header';
 import type { SiteView } from './shell/site-view';
@@ -23,6 +24,7 @@ function currentView(): SiteView {
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [PressRipple],
   host: {
     '(window:hashchange)': 'updateNavigation()',
     '(document:keydown.escape)': 'closeSearch()'

@@ -19,6 +19,8 @@
   height: 100%;
   object-fit: cover;
   object-position: right 48%;
+  filter: saturate(.83) brightness(.83);
+  opacity: .64;
 }
 .hero::after {
   background: linear-gradient(
