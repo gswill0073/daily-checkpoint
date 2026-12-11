@@ -6,6 +6,7 @@
     </span>
   </div>
   <dc-platform-filter />
+  <dc-metascore-notice [hasScores]="hasMetascores()" />
   @for (group of releaseGroups(); track group.date) {
     <section class="release-group">
       <h2><time [attr.datetime]="group.date">{{ releaseDay(group.date) }}, {{ releaseDate(group.date) }}</time>

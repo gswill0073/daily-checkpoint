@@ -6,11 +6,12 @@ import type { SiteView } from '../../shell/site-view';
 import type { GameRelease } from '../game-release';
 import { PlatformFilter } from '../platform-filter/platform-filter';
 import { ReleaseScheduleService } from '../release-schedule.service';
+import { MetascoreNotice } from '../score-notice/metascore-notice';
 import { ReleaseTitle } from '../title/release-title';
 
 @Component({
   selector: 'dc-release-calendar',
-  imports: [Icon, PlatformFilter, ReleaseTitle],
+  imports: [Icon, MetascoreNotice, PlatformFilter, ReleaseTitle],
   templateUrl: './release-calendar.html',
   styleUrl: './release-calendar.css',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -4,6 +4,7 @@
     <div><h2 id="week-preview">This Week</h2><p>{{ schedule.weekLabel() }} · Game releases</p></div>
   </div>
   <dc-platform-filter [compact]="true" />
+  <dc-metascore-notice [hasScores]="hasMetascores()" />
   <div class="week-items">
     @for (release of previewReleases(); track release.id) {
       <a class="week-item" [href]="release.url" target="_blank" rel="noopener noreferrer">

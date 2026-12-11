@@ -25,6 +25,8 @@ Get a hobby API key from [RAWG](https://rawg.io/apidocs) and set `RAWG_API_KEY` 
 
 The game lists show the selected platform's critic score when RAWG has a matching listing. In **All platforms**, the badge identifies the scored platform and prefers PS5, then Switch 2, then PC. If badges are missing, open `/api/briefing` and check `metascoreStatus`. It reports whether scores matched, the deployment is missing the key, RAWG rejected or rate-limited the request, or the provider failed or timed out.
 
+The server retains matched ratings in Vercel Runtime Cache for up to seven days and checks incomplete matches again after six hours. RAWG rate limits pause new lookups for the provider's requested interval, or one hour when it supplies no retry time. Previously saved ratings can still display during the pause. News and release dates are fetched live.
+
 ## Host the site
 
 Import this repository into Vercel. [vercel.json](vercel.json) builds the Angular frontend and serves `/api/briefing` as a Node function on the same domain. Select Node.js 24.x for the project. GitHub Pages can serve the static frontend, while the live API needs a Node host because several sources disallow direct browser requests.

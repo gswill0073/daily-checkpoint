@@ -1,0 +1,10 @@
+@if (rateLimited()) {
+  <p class="notice" role="status">
+    RAWG’s request limit was reached.
+    @if (hasScores()) {
+      Saved Metacritic scores are shown where available.
+    } @else {
+      The next score check will happen after the cooldown.
+    }
+  </p>
+}

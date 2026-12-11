@@ -1,8 +1,15 @@
+import { readMetascoreCache, scoreCacheKey, writeMetascoreCache } from './metascore-cache.mjs';
 import { normalizePlatform } from './release-platforms.mjs';
 
 const rawgApiUrl = 'https://api.rawg.io/api/';
-const lookupBudgetMs = 3_500;
+const lookupBudgetMs = 6_000;
 const concurrentLookups = 6;
+const scoredTtlSeconds = 7 * 24 * 60 * 60;
+const incompleteTtlSeconds = 6 * 60 * 60;
+const cooldownKey = 'rawg-cooldown';
+const noGame = Symbol('no matching game');
+const activeBatches = new Map();
+let localCooldownUntil = 0;
 const metacriticPlatformSlugs = new Map([
   ['playstation-5', 'PS5'], ['ps5', 'PS5'],
   ['playstation-4', 'PS4'], ['ps4', 'PS4'],
@@ -29,11 +36,26 @@ function matchesTitle(release, game) {
     typeof name === 'string' && normalizedTitle(name) === title);
 }
 
+function rawgRetryTime(header, now = Date.now()) {
+  const time = /^\d+$/.test(header ?? '') ? now + Number(header) * 1_000 : Date.parse(header);
+  return Number.isFinite(time) ? Math.max(now + 60_000, time) : now + 60 * 60_000;
+}
+
 async function requestRawg(path, lookup, parameters = {}) {
+  if (localCooldownUntil > Date.now()) {
+    lookup.statuses.add(429);
+    return { status: 429, data: null };
+  }
+  if (lookup.signal.aborted || lookupFailure(lookup.statuses)) return { status: 0, data: null };
+
   const url = new URL(path, rawgApiUrl);
   url.search = new URLSearchParams({ ...parameters, key: lookup.key });
   try {
     const response = await fetch(url, { signal: lookup.signal, redirect: 'error' });
+    if (response.status === 429) {
+      lookup.retryAt = Math.max(lookup.retryAt, rawgRetryTime(response.headers.get('retry-after')));
+      localCooldownUntil = Math.max(localCooldownUntil, lookup.retryAt);
+    }
     const data = response.ok ? await response.json() : null;
     lookup.statuses.add(response.status);
     return { status: response.status, data };
@@ -61,8 +83,9 @@ async function findGame(release, lookup) {
   const platformMatches = matches.filter(game => Array.isArray(game.platforms) &&
     game.platforms.some(entry => release.platforms.includes(normalizePlatform(entry?.platform?.name ?? ''))));
   const candidates = platformMatches.length ? platformMatches : matches;
-  if (candidates.length !== 1 || !Number.isInteger(candidates[0].id)) return null;
-  return (await requestRawg(`games/${candidates[0].id}`, lookup)).data;
+  if (candidates.length !== 1 || !Number.isInteger(candidates[0].id)) return noGame;
+  const detail = await requestRawg(`games/${candidates[0].id}`, lookup);
+  return detail.status === 404 ? noGame : detail.data;
 }
 
 function platformForScore(entry) {
@@ -106,38 +129,101 @@ function scoresForRelease(release, game) {
 }
 
 function lookupFailure(statuses) {
-  if (statuses.has(401) || statuses.has(403)) return 'access-rejected';
   if (statuses.has(429)) return 'rate-limited';
+  if (statuses.has(401) || statuses.has(403)) return 'access-rejected';
   return null;
 }
 
-export async function addMetascores(releases) {
+async function fillScoreCache(items, key, deadline) {
+  const budget = Math.min(lookupBudgetMs, deadline - Date.now());
+  const scoresByKey = new Map();
+  if (budget <= 0) return { scoresByKey, status: 'timed-out' };
+
+  const groups = new Map();
+  for (const item of items) {
+    const { url } = item.release;
+    const group = groups.get(url) ?? [];
+    group.push(item);
+    groups.set(url, group);
+  }
+
+  const pending = groups.values();
+  const lookup = { key, signal: AbortSignal.timeout(budget), statuses: new Set(), retryAt: 0 };
+
+  // Share one deadline across the batch so the scores cannot stall the briefing.
+  const writes = [];
+  await Promise.all(Array.from({ length: Math.min(concurrentLookups, groups.size) }, async () => {
+    for (const group of pending) {
+      if (lookup.signal.aborted || lookupFailure(lookup.statuses)) break;
+      const game = await findGame(group[0].release, lookup);
+      if (game === null) continue;
+
+      for (const item of group) {
+        const scores = game === noGame ? [] : scoresForRelease(item.release, game);
+        const refreshAfter = Date.now() + (scores.length === item.release.platforms.length
+          ? scoredTtlSeconds : incompleteTtlSeconds) * 1_000;
+        scoresByKey.set(item.cacheKey, scores);
+        writes.push(writeMetascoreCache(item.cacheKey, { scores, refreshAfter }, scores.length
+          ? scoredTtlSeconds : incompleteTtlSeconds));
+      }
+    }
+  }));
+
+  if (lookup.retryAt > Date.now()) {
+    const seconds = Math.ceil((lookup.retryAt - Date.now()) / 1_000);
+    writes.push(writeMetascoreCache(cooldownKey, lookup.retryAt, seconds));
+  }
+  await Promise.all(writes);
+
+  const failure = lookupFailure(lookup.statuses);
+  if (failure) return { scoresByKey, status: failure };
+  if (lookup.signal.aborted && items.some(item => !scoresByKey.has(item.cacheKey))) {
+    return { scoresByKey, status: 'timed-out' };
+  }
+  const providerError = [...lookup.statuses].some(status => status !== 200 && status !== 404);
+  return { scoresByKey, status: providerError ? 'provider-unavailable' : 'no-matching-scores' };
+}
+
+function refreshScores(items, key, deadline) {
+  const id = JSON.stringify(items.map(item => item.cacheKey).sort());
+  let batch = activeBatches.get(id);
+  if (!batch) {
+    batch = fillScoreCache(items, key, deadline).finally(() => activeBatches.delete(id));
+    activeBatches.set(id, batch);
+  }
+  return batch;
+}
+
+export async function addMetascores(releases, deadline = Date.now() + lookupBudgetMs) {
   const key = process.env.RAWG_API_KEY?.trim();
   if (!key) return { releases, status: 'missing-key' };
   if (!releases.length) return { releases, status: 'no-matching-scores' };
 
-  const unique = new Map(releases.map(release => [release.url, release]));
-  const pending = unique.values();
-  const games = new Map();
-  const lookup = { key, signal: AbortSignal.timeout(lookupBudgetMs), statuses: new Set() };
+  const [retryAt, items] = await Promise.all([
+    readMetascoreCache(cooldownKey),
+    Promise.all(releases.map(async release => {
+      const cacheKey = scoreCacheKey(release);
+      const cached = await readMetascoreCache(cacheKey);
+      return { release, cacheKey, cached };
+    }))
+  ]);
 
-  // Share one deadline across the batch so the scores cannot stall the briefing.
-  await Promise.all(Array.from({ length: Math.min(concurrentLookups, unique.size) }, async () => {
-    for (const release of pending) {
-      if (lookup.signal.aborted || lookupFailure(lookup.statuses)) break;
-      games.set(release.url, await findGame(release, lookup));
-    }
-  }));
+  if (Number.isFinite(retryAt)) localCooldownUntil = Math.max(localCooldownUntil, retryAt);
+  const missing = items.filter(item => !item.cached || item.cached.refreshAfter <= Date.now());
+  let status = 'no-matching-scores';
+  let freshScores = new Map();
+  if (localCooldownUntil > Date.now()) {
+    status = 'rate-limited';
+  } else if (missing.length) {
+    const result = await refreshScores(missing, key, deadline);
+    status = result.status;
+    freshScores = result.scoresByKey;
+  }
 
-  const scoredReleases = releases.map(release => {
-    const metascores = scoresForRelease(release, games.get(release.url));
-    return metascores.length ? { ...release, metascores } : release;
+  const scoredReleases = items.map(({ release, cacheKey, cached }) => {
+    const metascores = freshScores.get(cacheKey) ?? cached?.scores;
+    return metascores?.length ? { ...release, metascores } : release;
   });
-  if (scoredReleases.some(release => release.metascores?.length)) return { releases: scoredReleases, status: 'available' };
-
-  const failure = lookupFailure(lookup.statuses);
-  if (failure) return { releases, status: failure };
-  if (lookup.signal.aborted) return { releases, status: 'timed-out' };
-  const providerError = [...lookup.statuses].some(status => status !== 200 && status !== 404);
-  return { releases, status: providerError ? 'provider-unavailable' : 'no-matching-scores' };
+  if (status !== 'rate-limited' && scoredReleases.some(release => release.metascores?.length)) status = 'available';
+  return { releases: scoredReleases, status };
 }
