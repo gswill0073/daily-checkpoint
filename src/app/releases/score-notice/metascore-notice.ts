@@ -10,5 +10,5 @@ import { BriefingService } from '../../briefing/briefing.service';
 export class MetascoreNotice {
   readonly hasScores = input.required<boolean>();
   private readonly briefing = inject(BriefingService);
-  protected readonly rateLimited = computed(() => this.briefing.data()?.metascoreStatus === 'rate-limited');
+  protected readonly status = computed(() => this.briefing.data()?.metascoreStatus);
 }

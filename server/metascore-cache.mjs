@@ -5,7 +5,7 @@ const cacheBudgetMs = 500;
 
 export function scoreCacheKey(release) {
   // Keep scores separate for different editions or platform lists of the same game.
-  return JSON.stringify([release.url, release.title, release.date, [...release.platforms].sort()]);
+  return JSON.stringify(['v2', release.url, release.title, release.date, [...release.platforms].sort()]);
 }
 
 async function bestEffortCache(operation) {

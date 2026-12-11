@@ -38,13 +38,18 @@ export class ReleaseScheduleService {
 
   metascoreFor(release: GameRelease): Metascore | undefined {
     const scores = release.metascores ?? [];
-    if (!this.showAllPlatforms()) return scores.find(score => score.platform === this.platform());
-
-    for (const platform of this.quickPlatforms) {
-      const score = scores.find(rating => rating.platform === platform);
+    const matchingRelease = scores.filter(score => !score.reference);
+    const candidates = matchingRelease.length ? matchingRelease : scores;
+    if (!this.showAllPlatforms()) {
+      const score = candidates.find(rating => rating.platform === this.platform());
       if (score) return score;
     }
-    return scores[0];
+
+    for (const platform of this.quickPlatforms) {
+      const score = candidates.find(rating => rating.platform === platform);
+      if (score) return score;
+    }
+    return candidates.find(score => score.platform) ?? candidates[0];
   }
 
   private releasesInRange(start: string, end: string): GameRelease[] {

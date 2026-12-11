@@ -13,5 +13,14 @@ export class ReleaseTitle {
 
   private readonly schedule = inject(ReleaseScheduleService);
   protected readonly rating = computed(() => this.schedule.metascoreFor(this.release()));
-  protected readonly showPlatform = this.schedule.showAllPlatforms;
+  protected readonly platformLabel = computed(() => {
+    const rating = this.rating();
+    if (!rating) return '';
+    const platform = rating.platform ?? 'Unspecified';
+    return rating.year ? `${platform} · ${rating.year}` : platform;
+  });
+  protected readonly showPlatform = computed(() => {
+    const rating = this.rating();
+    return this.schedule.showAllPlatforms() || rating?.reference || rating?.platform !== this.schedule.platform();
+  });
 }

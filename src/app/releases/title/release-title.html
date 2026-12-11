@@ -1,8 +1,8 @@
 <strong>{{ release().title }}</strong>
 @if (rating(); as score) {
-  <span class="score-description">Metacritic score {{ score.score }} out of 100 on {{ score.platform }}</span>
+  <span class="score-description">Metacritic score {{ score.score }} out of 100, {{ platformLabel() }}</span>
   <span class="score-badge" aria-hidden="true">
     <span class="score-source">MC</span> {{ score.score }}
-    @if (showPlatform()) { <span class="score-platform">{{ score.platform }}</span> }
+    @if (showPlatform()) { <span class="score-platform">{{ platformLabel() }}</span> }
   </span>
 }
