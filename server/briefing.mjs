@@ -195,6 +195,19 @@ async function getPodcast(now) {
   };
 }
 
+function gameInformerReview(node, source) {
+  if (!source.weekly) return {};
+  const review = node.find('.widget-score a[href]').first();
+  const link = sourceUrl(review.attr('href'), source.url);
+  const text = review.text().trim();
+  if (!link || !/^\d+(?:\.\d+)?$/.test(text)) return {};
+
+  const url = new URL(link);
+  const score = Number(text);
+  return url.origin === calendarHome && url.pathname.startsWith('/review/') && score <= 10
+    ? { gameInformerScore: score } : {};
+}
+
 async function getReleases(source) {
   const $ = load(await request(source.url));
   const entries = $(source.weekly ? '.view-content .widget-teaser' : '.calendar_entry');
@@ -212,6 +225,7 @@ async function getReleases(source) {
       title: link.text().trim(), url: sourceUrl(link.attr('href'), source.url), date,
       platforms: [...new Set(platformList.filter(Boolean).map(normalizePlatform))],
       image: source.weekly ? sourceUrl(node.find('.widget-image img').attr('src'), source.url) : '',
+      ...gameInformerReview(node, source),
       sourceUrl: source.url
     };
   }).get().filter(entry => entry.title && entry.url && /^\d{4}-\d{2}-\d{2}$/.test(entry.date ?? '') && entry.platforms.length);

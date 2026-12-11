@@ -7,5 +7,7 @@ export interface GameRelease {
   date: string;
   platforms: string[];
   image: string;
+  // An empty array means RAWG was checked and had no score.
   metascores?: Metascore[];
+  gameInformerScore?: number;
 }

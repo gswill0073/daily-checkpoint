@@ -6,7 +6,7 @@
     </span>
   </div>
   <dc-platform-filter />
-  <dc-metascore-notice [hasScores]="hasMetascores()" />
+  <dc-metascore-notice [hasScores]="hasMetascores()" [hasOtherReviews]="hasGameInformerScores()" />
   @for (group of releaseGroups(); track group.date) {
     <section class="release-group">
       <h2><time [attr.datetime]="group.date">{{ releaseDay(group.date) }}, {{ releaseDate(group.date) }}</time>
@@ -34,7 +34,8 @@
     </p>
   }
   <p class="calendar-source">
-    Dates from <a href="https://gameinformer.com/this-week" target="_blank" rel="noopener noreferrer">Game Informer</a>. Release dates can change.
+    {{ hasGameInformerScores() ? 'Dates and GI review scores from' : 'Dates from' }}
+    <a href="https://gameinformer.com/this-week" target="_blank" rel="noopener noreferrer">Game Informer</a>. Release dates can change.
     @if (hasMetascores()) {
       Metacritic scores via <a href="https://rawg.io/" target="_blank" rel="noopener noreferrer">RAWG</a>.
     }

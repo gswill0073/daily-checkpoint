@@ -7,6 +7,6 @@
       The next score check will happen after the cooldown.
     }
   </p>
-} @else if (!hasScores() && (status() === 'available' || status() === 'no-matching-scores')) {
+} @else if (!hasScores() && !hasOtherReviews() && (status() === 'available' || status() === 'no-matching-scores')) {
   <p class="notice" role="status">No Metacritic scores are available for these releases.</p>
 }

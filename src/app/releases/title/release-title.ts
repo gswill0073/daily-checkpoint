@@ -23,4 +23,6 @@ export class ReleaseTitle {
     const rating = this.rating();
     return this.schedule.showAllPlatforms() || rating?.reference || rating?.platform !== this.schedule.platform();
   });
+  protected readonly releaseHasBeenChecked = computed(() =>
+    this.release().metascores?.length === 0 && this.release().date <= this.schedule.edition());
 }

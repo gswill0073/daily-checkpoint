@@ -235,7 +235,7 @@ export async function addMetascores(releases, deadline = Date.now() + lookupBudg
 
   const scoredReleases = items.map(({ release, cacheKey, cached }) => {
     const metascores = freshScores.get(cacheKey) ?? cached?.scores;
-    return metascores?.length ? { ...release, metascores } : release;
+    return metascores === undefined ? release : { ...release, metascores };
   });
   if (status !== 'rate-limited' && scoredReleases.some(release => release.metascores?.length)) status = 'available';
   return { releases: scoredReleases, status };
