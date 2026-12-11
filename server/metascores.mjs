@@ -9,6 +9,7 @@ const incompleteTtlSeconds = 6 * 60 * 60;
 const cooldownKey = 'rawg-cooldown';
 const noGame = Symbol('no matching game');
 const activeBatches = new Map();
+let localCooldownUntil = 0;
 const metacriticPlatformSlugs = new Map([
   ['playstation-5', 'PS5'], ['ps5', 'PS5'],
   ['playstation-4', 'PS4'], ['ps4', 'PS4'],
@@ -41,6 +42,10 @@ function rawgRetryTime(header, now = Date.now()) {
 }
 
 async function requestRawg(path, lookup, parameters = {}) {
+  if (localCooldownUntil > Date.now()) {
+    lookup.statuses.add(429);
+    return { status: 429, data: null };
+  }
   if (lookup.signal.aborted || lookupFailure(lookup.statuses)) return { status: 0, data: null };
 
   const url = new URL(path, rawgApiUrl);
@@ -49,6 +54,7 @@ async function requestRawg(path, lookup, parameters = {}) {
     const response = await fetch(url, { signal: lookup.signal, redirect: 'error' });
     if (response.status === 429) {
       lookup.retryAt = Math.max(lookup.retryAt, rawgRetryTime(response.headers.get('retry-after')));
+      localCooldownUntil = Math.max(localCooldownUntil, lookup.retryAt);
     }
     const data = response.ok ? await response.json() : null;
     lookup.statuses.add(response.status);
@@ -202,10 +208,11 @@ export async function addMetascores(releases, deadline = Date.now() + lookupBudg
     }))
   ]);
 
+  if (Number.isFinite(retryAt)) localCooldownUntil = Math.max(localCooldownUntil, retryAt);
   const missing = items.filter(item => !item.cached || item.cached.refreshAfter <= Date.now());
   let status = 'no-matching-scores';
   let freshScores = new Map();
-  if (retryAt > Date.now()) {
+  if (localCooldownUntil > Date.now()) {
     status = 'rate-limited';
   } else if (missing.length) {
     const result = await refreshScores(missing, key, deadline);
