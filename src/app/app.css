@@ -4,7 +4,7 @@
 .notice p { margin: 0 0 8px; }
 .source-status { font-size: 12px; color: var(--muted); }
 .source-status { margin-top: 15px; }
-.site-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 17px 0 23px; margin-top: 38px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.site-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 17px 0 calc(23px + env(safe-area-inset-bottom)); margin-top: 38px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
 .site-footer a { display: flex; align-items: center; gap: 5px; --icon-size: 15px; font-size: 12px; font-weight: 850; color: var(--ink); }
 
 @media (max-width: 355px) {

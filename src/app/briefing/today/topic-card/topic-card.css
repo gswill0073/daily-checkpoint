@@ -1,15 +1,4 @@
 :host { display: block; }
-.topic-card {
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  padding: 15px 16px 13px;
-  background: var(--surface);
-}
-.topic-card[data-topic='coding'] .mini-icon { background: #e5ebfb; color: #334d7a; }
-.topic-card[data-topic='ai'] .mini-icon { background: #efe7fa; color: #604273; }
-.topic-header { display: flex; align-items: center; gap: 11px; padding-bottom: 10px; }
-.topic-header h3 { margin: 0; font-size: 21px; font-weight: 840; letter-spacing: -.055em; }
-.topic-header .mini-icon { --icon-size: 18px; width: 36px; height: 36px; }
 .story { padding: 13px 0; border-top: 1px solid #ecebe1; }
 .story-meta { display: flex; justify-content: space-between; gap: 8px; color: #626f61; font: 500 10px/1.35 var(--mono); letter-spacing: .025em; text-transform: uppercase; }
 .story-meta time { white-space: nowrap; }
@@ -19,3 +8,9 @@
 .story p { margin: 5px 0 0; font-size: 13px; line-height: 1.56; color: var(--muted); }
 .story details { font-size: 12px; margin-top: 7px; color: #38553e; }
 .story details a { display: inline-flex; align-items: center; gap: 3px; text-decoration: underline; text-underline-offset: 3px; margin: 6px 8px 0 0; --icon-size: 12px; }
+
+@media (max-width: 760px) {
+  .story h4 { font-size: 16px; }
+  .story p { font-size: 14px; }
+  .story-meta { font-size: 11px; }
+}

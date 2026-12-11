@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { publishedDate } from '../../../shared/dates';
+import { HeadlineSectionState } from '../../../shared/headline-section/headline-section-state';
 import { Icon } from '../../../shared/icon/icon';
 import type { Story } from '../../stories/story';
 import { TOPIC_LABELS } from '../../stories/topic-labels';
@@ -9,7 +10,7 @@ import type { Topic } from '../../stories/topic';
   selector: 'dc-topic-card',
   imports: [Icon],
   templateUrl: './topic-card.html',
-  styleUrl: './topic-card.css',
+  styleUrls: ['../../../shared/headline-section/headline-section.css', './topic-card.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TopicCard {
@@ -19,6 +20,8 @@ export class TopicCard {
   readonly expanded = input.required<boolean>();
   readonly expansionToggled = output<void>();
 
+  protected readonly headlineSections = inject(HeadlineSectionState);
+  protected readonly isOpen = computed(() => this.headlineSections.isOpen(this.topic()));
   protected readonly metadata = computed(() => TOPIC_LABELS[this.topic()]);
   protected readonly visibleStories = computed(() => this.expanded() ? this.stories() : this.stories().slice(0, 3));
   protected readonly publishedDate = publishedDate;

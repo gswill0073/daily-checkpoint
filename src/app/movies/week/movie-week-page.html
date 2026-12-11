@@ -18,8 +18,10 @@
           <ul>
             @for (release of day.entries; track release.id) {
               <li>
-                <a [href]="release.url" target="_blank" rel="noopener noreferrer">{{ release.title }} <dc-icon name="external" /></a>
-                <p>{{ release.platform }}</p>
+                <a [href]="release.url" target="_blank" rel="noopener noreferrer">
+                  <span>{{ release.title }} <small>{{ release.platform }}</small></span>
+                  <dc-icon name="external" />
+                </a>
               </li>
             }
           </ul>

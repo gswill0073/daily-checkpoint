@@ -21,4 +21,6 @@
 
 @media (max-width: 760px) {
   .calendar-board { padding: 11px 11px 6px; }
+  .calendar-release { gap: 9px; padding-inline: 4px; }
+  .platforms > span { font-size: 11px; }
 }

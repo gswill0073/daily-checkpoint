@@ -1,47 +1,53 @@
 @for (section of sections(); track section.topic) {
-  <section class="news-section" [attr.aria-labelledby]="section.topic + '-heading'">
-    <div class="section-header">
-      <div>
-        <h2 [id]="section.topic + '-heading'">{{ section.title }}</h2>
-        <p>{{ section.description }}</p>
-      </div>
-      @if (section.topic === 'movies') {
-        <a href="#movies-this-week" class="card-link">Movies this week <dc-icon name="arrow" /></a>
+  @let isOpen = headlineSections.isOpen(section.topic);
+  <section class="headline-section" [attr.data-topic]="section.topic" [attr.aria-labelledby]="section.topic + '-heading'">
+    <h2 class="headline-heading" [id]="section.topic + '-heading'">
+      <button class="headline-toggle" type="button" [attr.aria-expanded]="isOpen"
+              [attr.aria-controls]="'section-' + section.topic" (click)="headlineSections.toggle(section.topic)">
+        <span class="mini-icon"><dc-icon [name]="section.icon" /></span>
+        {{ section.title }}
+        <span class="headline-chevron"><dc-icon name="chevron" /></span>
+      </button>
+    </h2>
+    <div class="headline-body" [id]="'section-' + section.topic" [hidden]="!isOpen">
+      @if (isOpen) {
+        @if (section.topic === 'movies') {
+          <a href="#movies-this-week" class="card-link movie-calendar-link">Movies this week <dc-icon name="arrow" /></a>
+        }
+        @if (section.error) {
+          <div class="status" role="status">
+            <p>This section couldn’t load.</p>
+            <button class="card-link" type="button" (click)="retry(section.topic)">Try again <dc-icon name="refresh" /></button>
+          </div>
+        } @else if (section.stories.length) {
+          <ul class="stories" [class.tech]="section.topic === 'tech'" [id]="section.topic + '-headlines'">
+            @for (story of section.stories; track story.id) {
+              <li>
+                @if (story.image; as photo) {
+                  <dc-story-photo [photo]="photo" />
+                }
+                <article>
+                  <p class="eyebrow">{{ story.tag }}<span aria-hidden="true"> · </span><time [attr.datetime]="story.published">{{ publishedDate(story.published) }}</time></p>
+                  <h3><a [href]="story.url" target="_blank" rel="noopener noreferrer">{{ story.title }} <dc-icon name="external" /></a></h3>
+                  <p class="source">{{ story.source }}</p>
+                </article>
+              </li>
+            }
+          </ul>
+          @if (section.canExpand) {
+            <button class="card-link expand" type="button" [attr.aria-controls]="section.topic + '-headlines'"
+                    [attr.aria-expanded]="expanded().has(section.topic)" (click)="toggleExpanded(section.topic)">
+              {{ expanded().has(section.topic) ? 'Show fewer headlines' : 'Show more headlines' }}
+              <dc-icon name="chevron" />
+            </button>
+          }
+        } @else {
+          <p class="status" role="status">{{ section.loading ? 'Loading headlines…' : 'No recent headlines from these sources.' }}</p>
+        }
+        @if (section.unavailableSources.length) {
+          <p class="source-status">Unavailable sources · {{ section.unavailableSources.join(', ') }}</p>
+        }
       }
     </div>
-
-    @if (section.error) {
-      <div class="status" role="status">
-        <p>This section couldn’t load.</p>
-        <button class="card-link" type="button" (click)="retry(section.topic)">Try again <dc-icon name="refresh" /></button>
-      </div>
-    } @else if (section.stories.length) {
-      <ul class="stories" [class.tech]="section.topic === 'tech'" [id]="section.topic + '-headlines'">
-        @for (story of section.stories; track story.id) {
-          <li>
-            @if (story.image; as photo) {
-              <dc-story-photo [photo]="photo" />
-            }
-            <article>
-              <p class="eyebrow">{{ story.tag }}<span aria-hidden="true"> · </span><time [attr.datetime]="story.published">{{ publishedDate(story.published) }}</time></p>
-              <h3><a [href]="story.url" target="_blank" rel="noopener noreferrer">{{ story.title }} <dc-icon name="external" /></a></h3>
-              <p class="source">{{ story.source }}</p>
-            </article>
-          </li>
-        }
-      </ul>
-      @if (section.canExpand) {
-        <button class="card-link expand" type="button" [attr.aria-controls]="section.topic + '-headlines'"
-                [attr.aria-expanded]="expanded().has(section.topic)" (click)="toggleExpanded(section.topic)">
-          {{ expanded().has(section.topic) ? 'Show fewer headlines' : 'Show more headlines' }}
-          <dc-icon name="chevron" />
-        </button>
-      }
-    } @else {
-      <p class="status" role="status">{{ section.loading ? 'Loading headlines…' : 'No recent headlines from these sources.' }}</p>
-    }
-    @if (section.unavailableSources.length) {
-      <p class="source-status">Unavailable sources · {{ section.unavailableSources.join(', ') }}</p>
-    }
   </section>
 }

@@ -38,10 +38,10 @@
 }
 
 @media (max-width: 760px) {
-  .hero { min-height: 305px; }
+  .hero { min-height: 270px; }
   .hero-illustration { width: 92%; object-position: 70% 52%; }
   .hero::after { background: linear-gradient(90deg, #142e23 2%, #142e23ed 33%, #142e23c0 52%, #142e2330 94%); }
-  .hero-content { max-width: 83%; padding: 18px; }
+  .hero-content { max-width: 92%; padding: 18px; }
   .hero h2 { line-height: 1.04; font-size: clamp(27px, 5.8vw, 40px); }
   .hero-summary { font-size: 13px; }
 }

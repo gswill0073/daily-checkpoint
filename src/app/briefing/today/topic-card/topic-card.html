@@ -1,32 +1,40 @@
-<section class="topic-card" [attr.data-topic]="topic()" [attr.aria-labelledby]="'label-' + topic()">
-  <div class="topic-header">
-    <span class="mini-icon"><dc-icon [name]="metadata().icon" /></span>
-    <h3 [id]="'label-' + topic()">{{ metadata().text }}</h3>
-  </div>
-  <div [id]="'stories-' + topic()">
-    @for (story of visibleStories(); track story.id) {
-      <article class="story">
-        <div class="story-meta"><span>{{ story.source }}</span><time [attr.datetime]="story.published">{{ publishedDate(story.published) }}</time></div>
-        <h4><a [href]="story.url" target="_blank" rel="noopener noreferrer">{{ story.title }} <dc-icon name="external" /></a></h4>
-        @if (story.summary) { <p>{{ story.summary }}</p> }
-        @if (story.why || story.related.length) {
-          <details class="disclosure">
-            <summary>{{ story.why ? 'Why it matters' : 'More coverage' }} <dc-icon name="chevron" /></summary>
-            @if (story.why) { <p>{{ story.why }}</p> }
-            @for (link of story.related; track link.url) {
-              <a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.source }} <dc-icon name="external" /></a>
+<section class="headline-section" [attr.data-topic]="topic()" [attr.aria-labelledby]="'label-' + topic()">
+  <h3 class="headline-heading" [id]="'label-' + topic()">
+    <button class="headline-toggle" type="button" [attr.aria-expanded]="isOpen()"
+            [attr.aria-controls]="'section-' + topic()" (click)="headlineSections.toggle(topic())">
+      <span class="mini-icon"><dc-icon [name]="metadata().icon" /></span>
+      {{ metadata().text }}
+      <span class="headline-chevron"><dc-icon name="chevron" /></span>
+    </button>
+  </h3>
+  <div class="headline-body" [id]="'section-' + topic()" [hidden]="!isOpen()">
+    @if (isOpen()) {
+      <div [id]="'stories-' + topic()">
+        @for (story of visibleStories(); track story.id) {
+          <article class="story">
+            <div class="story-meta"><span>{{ story.source }}</span><time [attr.datetime]="story.published">{{ publishedDate(story.published) }}</time></div>
+            <h4><a [href]="story.url" target="_blank" rel="noopener noreferrer">{{ story.title }} <dc-icon name="external" /></a></h4>
+            @if (story.summary) { <p>{{ story.summary }}</p> }
+            @if (story.why || story.related.length) {
+              <details class="disclosure">
+                <summary>{{ story.why ? 'Why it matters' : 'More coverage' }} <dc-icon name="chevron" /></summary>
+                @if (story.why) { <p>{{ story.why }}</p> }
+                @for (link of story.related; track link.url) {
+                  <a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.source }} <dc-icon name="external" /></a>
+                }
+              </details>
             }
-          </details>
+          </article>
+        } @empty {
+          <p class="empty">{{ loading() ? 'Checking sources…' : 'No more recent headlines in this section.' }}</p>
         }
-      </article>
-    } @empty {
-      <p class="empty">{{ loading() ? 'Checking sources…' : 'No more recent headlines in this section.' }}</p>
+      </div>
+      @if (stories().length > 3) {
+        <button class="card-link" type="button" [attr.aria-controls]="'stories-' + topic()"
+                [attr.aria-expanded]="expanded()" (click)="expansionToggled.emit()">
+          {{ expanded() ? 'Show fewer stories' : 'More stories' }} <dc-icon [name]="expanded() ? 'chevron' : 'arrow'" />
+        </button>
+      }
     }
   </div>
-  @if (stories().length > 3) {
-    <button class="card-link" type="button" [attr.aria-controls]="'stories-' + topic()"
-            [attr.aria-expanded]="expanded()" (click)="expansionToggled.emit()">
-      {{ expanded() ? 'Show fewer stories' : 'More stories' }} <dc-icon [name]="expanded() ? 'chevron' : 'arrow'" />
-    </button>
-  }
 </section>

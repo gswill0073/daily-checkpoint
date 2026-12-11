@@ -1,13 +1,12 @@
 @let currentView = view();
 
 <dc-site-header [view]="currentView" [searchOpen]="searchOpen()" [loading]="loading()"
-                (searchToggled)="toggleSearch()" (refreshRequested)="refresh()" />
+                (searchToggled)="toggleSearch()" (refreshRequested)="refresh()"
+                (navigationSelected)="selectNavigation($event)">
+  <dc-story-search />
+</dc-site-header>
 
 <main class="shell" id="main">
-  @if (searchOpen()) {
-    <dc-story-search />
-  }
-
   <dc-page-intro [view]="currentView" />
 
   @if (currentView === 'movies-this-week') {

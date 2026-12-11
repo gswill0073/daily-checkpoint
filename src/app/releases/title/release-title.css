@@ -50,3 +50,7 @@ strong {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+@media (max-width: 760px) {
+  :host { flex-wrap: wrap; gap: 3px 6px; }
+}
