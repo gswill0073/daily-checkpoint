@@ -18,7 +18,7 @@
             <dc-icon name="game" />
           </span>
           <span class="calendar-game">
-            <strong>{{ release.title }}</strong>
+            <dc-release-title [release]="release" />
             <span class="platforms">
               @for (name of release.platforms; track name) { <span [class.preferred]="name === 'PS5'">{{ name }}</span> }
             </span>
@@ -32,5 +32,10 @@
       {{ loading() ? 'Checking Game Informer for dated releases…' : 'No dated releases match this platform in the selected range.' }}
     </p>
   }
-  <p class="calendar-source">Dates from <a href="https://gameinformer.com/this-week" target="_blank" rel="noopener noreferrer">Game Informer</a>. Release dates can change.</p>
+  <p class="calendar-source">
+    Dates from <a href="https://gameinformer.com/this-week" target="_blank" rel="noopener noreferrer">Game Informer</a>. Release dates can change.
+    @if (hasMetascores()) {
+      Metacritic scores via <a href="https://rawg.io/" target="_blank" rel="noopener noreferrer">RAWG</a>.
+    }
+  </p>
 </section>

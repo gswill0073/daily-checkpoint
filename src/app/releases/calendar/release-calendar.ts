@@ -6,10 +6,11 @@ import type { SiteView } from '../../shell/site-view';
 import type { GameRelease } from '../game-release';
 import { PlatformFilter } from '../platform-filter/platform-filter';
 import { ReleaseScheduleService } from '../release-schedule.service';
+import { ReleaseTitle } from '../title/release-title';
 
 @Component({
   selector: 'dc-release-calendar',
-  imports: [Icon, PlatformFilter],
+  imports: [Icon, PlatformFilter, ReleaseTitle],
   templateUrl: './release-calendar.html',
   styleUrl: './release-calendar.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -26,6 +27,7 @@ export class ReleaseCalendar {
   private readonly releases = computed(() => this.view() === 'upcoming'
     ? this.schedule.upcomingReleases() : this.schedule.weeklyReleases());
   protected readonly releaseCount = computed(() => this.releases().length);
+  protected readonly hasMetascores = computed(() => this.releases().some(release => this.schedule.metascoreFor(release)));
   protected readonly releaseGroups = computed(() => {
     const groups = new Map<string, GameRelease[]>();
     for (const release of this.releases()) {

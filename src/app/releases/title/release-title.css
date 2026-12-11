@@ -1,0 +1,42 @@
+:host {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--release-title-size, 15px);
+  font-weight: var(--release-title-weight, 825);
+  line-height: var(--release-title-line-height, normal);
+  text-decoration: var(--release-title-decoration, none);
+  text-underline-offset: 3px;
+}
+
+.score-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  flex: none;
+  border-radius: 5px;
+  padding: 2px 4px;
+  background: #e6eedc;
+  color: #253d2e;
+  font: 500 11px/1.2 var(--mono);
+  white-space: nowrap;
+}
+
+.score-source, .score-platform { font-size: 9px; }
+
+.score-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

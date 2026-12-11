@@ -1,3 +1,5 @@
+import type { Metascore } from './metascore';
+
 export interface GameRelease {
   id: string;
   title: string;
@@ -5,4 +7,5 @@ export interface GameRelease {
   date: string;
   platforms: string[];
   image: string;
+  metascores?: Metascore[];
 }

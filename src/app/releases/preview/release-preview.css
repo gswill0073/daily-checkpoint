@@ -13,7 +13,7 @@
 .week-items { flex: 1; }
 .week-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; min-height: 60px; border-bottom: 1px solid #ecebe1; }
 .week-item:last-child { border-bottom: 0; }
-.week-item:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.week-item:hover dc-release-title { --release-title-decoration: underline; }
 .week-item > dc-icon { color: #69746a; margin-left: auto; --icon-size: 16px; }
 .date-badge {
   min-width: 43px;
@@ -28,9 +28,17 @@
   line-height: 1.18;
 }
 .date-badge small { color: #596553; text-transform: uppercase; font: 500 9px/1.25 var(--mono); }
-.release-caption { display: grid; gap: 3px; min-width: 0; }
-.release-caption strong { font-size: 13px; line-height: 1.21; font-weight: 820; }
+.release-caption {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  --release-title-size: 13px;
+  --release-title-line-height: 1.21;
+  --release-title-weight: 820;
+}
 .release-caption small { color: var(--muted); font-size: 11px; }
+.score-credit { color: var(--muted); font-size: 11px; margin: 6px 0 0; }
+.score-credit a { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 760px) {
   .week-card { padding: 13px 15px 11px; }
