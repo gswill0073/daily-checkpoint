@@ -1,4 +1,6 @@
 export interface Metascore {
-  platform: string;
+  platform: string | null;
   score: number;
+  reference?: true;
+  year?: string;
 }

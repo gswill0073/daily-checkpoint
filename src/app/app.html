@@ -16,15 +16,20 @@
     } @placeholder {
       <p class="empty" role="status">Loading this week’s premieres…</p>
     }
-  } @else if (briefing.error(); as error) {
-    <section class="notice" role="alert">
-      <p>{{ error }}</p>
-      <button type="button" class="primary-action" (click)="briefing.refresh()">Try again <dc-icon name="refresh" /></button>
-    </section>
-  } @else if (currentView === 'today') {
-    <dc-today [(expandedTopics)]="expandedTopics" />
   } @else {
-    <dc-release-calendar [view]="currentView" />
+    @if (briefing.error(); as error) {
+      <section class="notice" role="alert">
+        <p>{{ error }}</p>
+        <button type="button" class="primary-action" (click)="briefing.refresh()">Try again <dc-icon name="refresh" /></button>
+      </section>
+    }
+    @if (briefing.data() || !briefing.error()) {
+      @if (currentView === 'today') {
+        <dc-today [(expandedTopics)]="expandedTopics" />
+      } @else {
+        <dc-release-calendar [view]="currentView" />
+      }
+    }
   }
 
   @if (currentView === 'today') {

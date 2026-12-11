@@ -1,6 +1,10 @@
 export const podcastFeed = 'https://feeds.megaphone.fm/ROOSTER8838278962';
 export const podcastPage = 'https://podcasts.apple.com/us/podcast/kinda-funny-games-daily-video-games-news-podcast/id1247343210';
 export const calendarHome = 'https://gameinformer.com';
+export const expansionCalendar = {
+  name: 'Game Tech Report · Expansions',
+  url: 'https://gametechreport.com/calendar/'
+};
 export const feeds = [
   { id: 'ps', name: 'PlayStation Blog', topic: 'gaming', tag: 'PlayStation', url: 'https://blog.playstation.com/feed/' },
   { id: 'vgc', name: 'VGC', topic: 'gaming', tag: 'Gaming', url: 'https://www.videogameschronicle.com/feed/' },

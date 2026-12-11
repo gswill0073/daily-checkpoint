@@ -1,9 +1,11 @@
 import { load } from 'cheerio';
 
-import { clean, isoDate, parseFeed, rank, sourceUrl } from './news-feeds.mjs';
+import { mergeExpansions, parseExpansions } from './expansion-calendar.mjs';
 import { addMetascores } from './metascores.mjs';
+import { clean, isoDate, parseFeed, rank } from './news-feeds.mjs';
 import { normalizePlatform } from './release-platforms.mjs';
-import { calendarHome, feeds, podcastFeed, podcastPage } from './sources.mjs';
+import { sourceUrl } from './source-url.mjs';
+import { calendarHome, expansionCalendar, feeds, podcastFeed, podcastPage } from './sources.mjs';
 
 async function request(url, { podcast = false } = {}) {
   const response = await fetch(url, {
@@ -122,6 +124,19 @@ async function getPodcast(now) {
   };
 }
 
+function gameInformerReview(node, source) {
+  if (!source.weekly) return {};
+  const review = node.find('.widget-score a[href]').first();
+  const link = sourceUrl(review.attr('href'), source.url);
+  const text = review.text().trim();
+  if (!link || !/^\d+(?:\.\d+)?$/.test(text)) return {};
+
+  const url = new URL(link);
+  const score = Number(text);
+  return url.origin === calendarHome && url.pathname.startsWith('/review/') && score <= 10
+    ? { gameInformerScore: score } : {};
+}
+
 async function getReleases(source) {
   const $ = load(await request(source.url));
   const entries = $(source.weekly ? '.view-content .widget-teaser' : '.calendar_entry');
@@ -139,6 +154,7 @@ async function getReleases(source) {
       title: link.text().trim(), url: sourceUrl(link.attr('href'), source.url), date,
       platforms: [...new Set(platformList.filter(Boolean).map(normalizePlatform))],
       image: source.weekly ? sourceUrl(node.find('.widget-image img').attr('src'), source.url) : '',
+      ...gameInformerReview(node, source),
       sourceUrl: source.url
     };
   }).get().filter(entry => entry.title && entry.url && /^\d{4}-\d{2}-\d{2}$/.test(entry.date ?? '') && entry.platforms.length);
@@ -187,13 +203,17 @@ export async function collectBriefing() {
       return fallback;
     }
   }
-  const [storiesByFeed, podcast, calendar] = await Promise.all([
+  const [storiesByFeed, podcast, calendar, expansions] = await Promise.all([
     Promise.all(feeds.map(feed => attempt(feed.name, () => getStories(feed, now, minimumDate), []))),
     attempt('Kinda Funny Games Daily', () => getPodcast(now), null),
     Promise.all(calendarSources.map(source => attempt(source.name, () => getReleases(source), [])))
-      .then(entries => addMetascores(mergeReleases(entries.flat(), start, end), now.valueOf() + 13_000))
+      .then(entries => addMetascores(mergeReleases(entries.flat(), start, end), {
+        deadline: now.valueOf() + 13_000, edition: day
+      })),
+    attempt(expansionCalendar.name, async () =>
+      parseExpansions(await request(expansionCalendar.url), expansionCalendar.url, start, end), [])
   ]);
-  if (failures.length === feeds.length + calendarSources.length + 1) {
+  if (failures.length === feeds.length + calendarSources.length + 2) {
     throw Error('All briefing sources are unavailable');
   }
 
@@ -207,7 +227,7 @@ export async function collectBriefing() {
     edition: day,
     stories: Object.fromEntries(['gaming', 'coding', 'ai'].map(topic =>
       [topic, allStories.filter(story => story.topic === topic).slice(0, 12)])),
-    releases: calendar.releases,
+    releases: mergeExpansions(calendar.releases, expansions),
     metascoreStatus: calendar.status,
     podcast,
     unavailableSources: failures.sort()

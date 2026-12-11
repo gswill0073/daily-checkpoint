@@ -1,5 +1,6 @@
 import { load } from 'cheerio';
-import { clean, sourceUrl } from './news-feeds.mjs';
+import { clean } from './news-feeds.mjs';
+import { sourceUrl } from './source-url.mjs';
 
 const theaterSite = 'https://www.firstshowing.net';
 const streamingSite = 'https://whentostream.com';

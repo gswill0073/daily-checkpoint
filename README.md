@@ -21,13 +21,15 @@ Stories and release data are processed in memory per request and held in the ope
 
 The Tech, Movies, and Anime feeds live in [server/section-sources.mjs](server/section-sources.mjs). The Tech section displays credited product photography from the Toyota Global Newsroom RSS feed under its [editorial media terms](https://global.toyota/en/detail/12721). The weekly movie page uses the [FirstShowing release schedule](https://www.firstshowing.net/schedule/) and [When To Stream’s weekly preview](https://whentostream.com/). The new sections use `/api/section`, with a short Vercel CDN cache and separate failure handling for each feed. They require no API keys.
 
+The release calendar includes expansions with exact dates from [Game Tech Report](https://gametechreport.com/calendar/). These entries link to the publisher's announcement and use **DLC** or **Free DLC** badges.
+
 ## Enable Metacritic scores
 
 Get a hobby API key from [RAWG](https://rawg.io/apidocs) and set `RAWG_API_KEY` as a server-side environment variable. In Vercel, add it under the project's **Settings → Environment Variables** for Production and optionally Preview. Deploy after saving the variable. For local development, export it in the shell before running `npm start`.
 
-The game lists show the selected platform's critic score when RAWG has a matching listing. In **All platforms**, the badge identifies the scored platform and prefers PS5, then Switch 2, then PC. If badges are missing, open `/api/briefing` and check `metascoreStatus`. It reports whether scores matched, the deployment is missing the key, RAWG rejected or rate-limited the request, or the provider failed or timed out.
+The game lists prefer the selected platform's critic score. When that's unavailable, they can show a Metacritic score for another platform or an earlier edition of the same title, labeled with its platform and release year when known. The **All platforms** filter prefers matching edition scores for PS5, then Switch 2, then PC. Where a game has no Metacritic score but the weekly Game Informer listing includes a published review, the badge shows the **GI** score out of ten. Released games with neither score show **No MC score** after a successful lookup. The `metascoreStatus` field in `/api/briefing` shows the status of RAWG's Metacritic data.
 
-The server retains matched ratings in Vercel Runtime Cache for up to seven days and checks incomplete matches again after six hours. RAWG rate limits pause new lookups for the provider's requested interval, or one hour when it supplies no retry time. Previously saved ratings can still display during the pause. News and release dates are fetched live.
+The server keeps verified ratings in Vercel Runtime Cache for up to 30 days between successful checks. A partial or empty provider result keeps the saved ratings. Complete matches are checked again after seven days. Incomplete matches are checked after six hours within two days of release, or after one day otherwise. The briefing serves cached results while routine checks run in the background. First-time lookups prioritize releases closest to today and share a six-second budget. RAWG rate limits pause lookups for the provider's requested interval, or one hour when it supplies no retry time. News and release dates are fetched live.
 
 ## Host the site
 
