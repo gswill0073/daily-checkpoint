@@ -28,6 +28,8 @@ export class ReleaseCalendar {
   private readonly releases = computed(() => this.view() === 'upcoming'
     ? this.schedule.upcomingReleases() : this.schedule.weeklyReleases());
   protected readonly releaseCount = computed(() => this.releases().length);
+  protected readonly hasGames = computed(() => this.releases().some(release => release.kind !== 'expansion'));
+  protected readonly hasExpansions = computed(() => this.releases().some(release => release.kind === 'expansion'));
   protected readonly hasMetascores = computed(() => this.releases().some(release => this.schedule.metascoreFor(release)));
   protected readonly hasGameInformerScores = computed(() => this.releases().some(release =>
     release.gameInformerScore !== undefined && !release.metascores?.length));

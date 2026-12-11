@@ -35,6 +35,11 @@ strong {
   color: var(--muted);
 }
 
+.expansion-badge {
+  background: #eee5f6;
+  color: #503866;
+}
+
 .score-description {
   position: absolute;
   width: 1px;

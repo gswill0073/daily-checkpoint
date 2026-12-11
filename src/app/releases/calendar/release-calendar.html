@@ -1,12 +1,14 @@
 <section class="calendar-board" aria-label="Game release calendar">
   <div class="calendar-total">
     <span class="mini-icon lime"><dc-icon name="calendar" /></span>
-    <span><strong>{{ view() === 'upcoming' ? 'Upcoming games' : 'Games this week' }}</strong>
+    <span><strong>{{ view() === 'upcoming' ? 'Upcoming releases' : 'Releases this week' }}</strong>
       <small aria-live="polite">{{ loading() ? 'Checking the calendar…' : releaseCount() + (releaseCount() === 1 ? ' release' : ' releases') }}</small>
     </span>
   </div>
   <dc-platform-filter />
-  <dc-metascore-notice [hasScores]="hasMetascores()" [hasOtherReviews]="hasGameInformerScores()" />
+  @if (hasGames()) {
+    <dc-metascore-notice [hasScores]="hasMetascores()" [hasOtherReviews]="hasGameInformerScores()" />
+  }
   @for (group of releaseGroups(); track group.date) {
     <section class="release-group">
       <h2><time [attr.datetime]="group.date">{{ releaseDay(group.date) }}, {{ releaseDate(group.date) }}</time>
@@ -30,12 +32,16 @@
     </section>
   } @empty {
     <p class="empty calendar-empty">
-      {{ loading() ? 'Checking Game Informer for dated releases…' : 'No dated releases match this platform in the selected range.' }}
+      {{ loading() ? 'Checking for dated releases…' : 'No dated releases match this platform in the selected range.' }}
     </p>
   }
   <p class="calendar-source">
     {{ hasGameInformerScores() ? 'Dates and GI review scores from' : 'Dates from' }}
-    <a href="https://gameinformer.com/this-week" target="_blank" rel="noopener noreferrer">Game Informer</a>. Release dates can change.
+    <a href="https://gameinformer.com/this-week" target="_blank" rel="noopener noreferrer">Game Informer</a>.
+    @if (hasExpansions()) {
+      DLC dates via <a href="https://gametechreport.com/calendar/" target="_blank" rel="noopener noreferrer">Game Tech Report</a>.
+    }
+    Release dates can change.
     @if (hasMetascores()) {
       Metacritic scores via <a href="https://rawg.io/" target="_blank" rel="noopener noreferrer">RAWG</a>.
     }

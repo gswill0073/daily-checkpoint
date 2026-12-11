@@ -29,6 +29,7 @@ export class ReleasePreview {
     const firstPerDay = ordered.filter((release, index) => index === 0 || release.date !== ordered[index - 1].date);
     return [...new Set([...firstPerDay, ...ordered])].slice(0, 3);
   });
+  protected readonly hasGames = computed(() => this.previewReleases().some(release => release.kind !== 'expansion'));
   protected readonly hasMetascores = computed(() => this.previewReleases().some(release => this.schedule.metascoreFor(release)));
   protected readonly hasGameInformerScores = computed(() => this.previewReleases().some(release =>
     release.gameInformerScore !== undefined && !release.metascores?.length));

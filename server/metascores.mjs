@@ -1,5 +1,6 @@
 import { readMetascoreCache, scoreCacheKey, writeMetascoreCache } from './metascore-cache.mjs';
 import { normalizePlatform } from './release-platforms.mjs';
+import { normalizedTitle } from './release-title.mjs';
 
 const rawgApiUrl = 'https://api.rawg.io/api/';
 const lookupBudgetMs = 6_000;
@@ -23,11 +24,6 @@ const metacriticPlatformSlugs = new Map([
 function gameSlug(release) {
   const slug = new URL(release.url).pathname.split('/').at(-1);
   return /^[-\w]+$/.test(slug) ? slug : '';
-}
-
-function normalizedTitle(title) {
-  return title.normalize('NFKC').toLowerCase()
-    .replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
 function matchesTitle(release, game) {
