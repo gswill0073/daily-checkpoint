@@ -1,0 +1,19 @@
+<section class="search-panel" aria-label="Search headlines">
+  <label for="story-query">Search headlines</label>
+  <div class="search-field">
+    <dc-icon name="search" />
+    <input id="story-query" #searchInput placeholder="A game, framework, or AI model" type="search"
+           [value]="query()" (input)="query.set(searchInput.value)">
+  </div>
+  @if (query().trim()) {
+    <div class="search-results" aria-live="polite">
+      @for (story of matches(); track story.id) {
+        <a [href]="story.url" target="_blank" rel="noopener noreferrer">
+          <span><small>{{ story.source }}</small>{{ story.title }}</span><dc-icon name="external" />
+        </a>
+      } @empty {
+        <p>{{ loading() ? 'Loading headlines…' : 'No headlines match your search.' }}</p>
+      }
+    </div>
+  }
+</section>

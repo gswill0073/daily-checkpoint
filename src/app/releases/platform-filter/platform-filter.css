@@ -1,0 +1,20 @@
+:host { display: block; }
+.platform-controls, .platform-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.platform-controls { gap: 8px; margin: 3px 0 8px; }
+.platform-controls:not(.compact) { justify-content: space-between; margin-top: 13px; }
+.platform-chips button, .platform-controls select {
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--page);
+  font-size: 12px;
+  font-weight: 750;
+}
+.platform-chips button:hover { border-color: #849581; }
+.platform-chips button[aria-pressed='true'] { border-color: var(--green); background: var(--green); color: white; }
+.platform-controls select { padding-right: 6px; }
+
+@media (max-width: 760px) {
+  .platform-chips button, .platform-controls select { min-height: 44px; }
+}

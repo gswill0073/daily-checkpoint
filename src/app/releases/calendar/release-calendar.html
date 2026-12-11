@@ -1,0 +1,36 @@
+<section class="calendar-board" aria-label="Game release calendar">
+  <div class="calendar-total">
+    <span class="mini-icon lime"><dc-icon name="calendar" /></span>
+    <span><strong>{{ view() === 'upcoming' ? 'Upcoming games' : 'Games this week' }}</strong>
+      <small aria-live="polite">{{ loading() ? 'Checking the calendar…' : releaseCount() + (releaseCount() === 1 ? ' release' : ' releases') }}</small>
+    </span>
+  </div>
+  <dc-platform-filter />
+  @for (group of releaseGroups(); track group.date) {
+    <section class="release-group">
+      <h2><time [attr.datetime]="group.date">{{ releaseDay(group.date) }}, {{ releaseDate(group.date) }}</time>
+        @if (group.date === edition()) { <span>Today</span> }
+      </h2>
+      @for (release of group.releases; track release.id) {
+        <a class="calendar-release" [href]="release.url" target="_blank" rel="noopener noreferrer">
+          <span class="game-cover">
+            @if (release.image) { <img #cover [src]="release.image" alt="" loading="lazy" (error)="cover.hidden = true"> }
+            <dc-icon name="game" />
+          </span>
+          <span class="calendar-game">
+            <strong>{{ release.title }}</strong>
+            <span class="platforms">
+              @for (name of release.platforms; track name) { <span [class.preferred]="name === 'PS5'">{{ name }}</span> }
+            </span>
+          </span>
+          <dc-icon name="external" />
+        </a>
+      }
+    </section>
+  } @empty {
+    <p class="empty calendar-empty">
+      {{ loading() ? 'Checking Game Informer for dated releases…' : 'No dated releases match this platform in the selected range.' }}
+    </p>
+  }
+  <p class="calendar-source">Dates from <a href="https://gameinformer.com/this-week" target="_blank" rel="noopener noreferrer">Game Informer</a>. Release dates can change.</p>
+</section>

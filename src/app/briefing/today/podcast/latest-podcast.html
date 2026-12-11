@@ -1,0 +1,11 @@
+@let episode = podcast();
+
+<section class="podcast" aria-labelledby="podcast-title">
+  <div class="podcast-icon"><dc-icon name="mic" /></div>
+  <div class="podcast-text">
+    <p class="eyebrow" id="podcast-title">Kinda Funny Games Daily</p>
+    <p>{{ episode.title }} <small>{{ publishedDate(episode.published) }}@if (episode.minutes) { · {{ episode.minutes }} min }</small></p>
+  </div>
+  <a class="podcast-watch" [href]="episode.youtube" target="_blank" rel="noopener noreferrer">Find on YouTube <dc-icon name="external" /></a>
+  <a class="podcast-listen" [href]="episode.listen" target="_blank" rel="noopener noreferrer"><dc-icon name="play" /> Listen</a>
+</section>

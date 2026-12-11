@@ -1,0 +1,21 @@
+<article class="hero">
+  <img class="hero-illustration" src="images/checkpoint.webp" alt="" fetchpriority="high">
+  <div class="hero-content">
+    @if (headline(); as story) {
+      <p class="hero-kicker eyebrow"><dc-icon name="target" /> Top story <span></span> {{ story.tag }}</p>
+      <h2>{{ story.title }}</h2>
+      @if (story.summary) { <p class="hero-summary">{{ story.summary }}</p> }
+      <a class="primary-action" [href]="story.url" target="_blank" rel="noopener noreferrer">
+        Read the story <dc-icon name="external" />
+      </a>
+    } @else if (loading()) {
+      <p class="hero-kicker eyebrow"><dc-icon name="target" /> Top story</p>
+      <div class="skeleton headline-skeleton" aria-hidden="true"></div>
+      <div class="skeleton headline-skeleton short" aria-hidden="true"></div>
+      <p class="hero-summary" role="status">Gathering the latest headlines…</p>
+    } @else {
+      <h2>It’s a quiet news day.</h2>
+      <p class="hero-summary">No recent headlines are available from the sources right now.</p>
+    }
+  </div>
+</article>

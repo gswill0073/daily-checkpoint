@@ -1,0 +1,11 @@
+:host { display: block; }
+.search-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 16px; }
+.search-panel { margin-top: 15px; }
+.search-panel label { display: block; font-weight: 800; font-size: 14px; margin-bottom: 8px; }
+.search-field { --icon-size: 18px; display: flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 7px; padding: 0 10px; }
+.search-field input { outline-offset: -2px; padding: 10px 6px; flex: 1; min-width: 0; border: 0; background: transparent; font-size: 16px; }
+.search-results { margin-top: 7px; }
+.search-results a { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #ecebe1; padding: 9px 0; font-size: 14px; gap: 10px; }
+.search-results a:hover { text-decoration: underline; }
+.search-results small { display: block; color: var(--muted); font-size: 11px; }
+.search-results p { font-size: 12px; color: var(--muted); }

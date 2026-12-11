@@ -1,0 +1,14 @@
+:host { display: block; }
+.top-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(310px, .48fr); gap: 18px; }
+.headlines { margin-top: 29px; }
+.section-title { display: flex; align-items: center; gap: 15px; margin: 0 0 15px; }
+.section-title h2 { margin: 0; font-weight: 840; font-size: 29px; letter-spacing: -.057em; white-space: nowrap; }
+.section-title > span { background: var(--line); height: 1px; flex: 1; }
+.topic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 16px; }
+
+@media (max-width: 760px) {
+  .top-grid { grid-template-columns: 1fr; gap: 12px; }
+  .headlines { margin-top: 20px; }
+  .topic-grid { grid-template-columns: 1fr; gap: 11px; }
+  .section-title h2 { font-size: 25px; }
+}

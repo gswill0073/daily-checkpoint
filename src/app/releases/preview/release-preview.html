@@ -1,0 +1,19 @@
+<section class="week-card" aria-labelledby="week-preview">
+  <div class="week-header">
+    <div class="mini-icon lime"><dc-icon name="calendar" /></div>
+    <div><h2 id="week-preview">This Week</h2><p>{{ schedule.weekLabel() }} · Game releases</p></div>
+  </div>
+  <dc-platform-filter [compact]="true" />
+  <div class="week-items">
+    @for (release of previewReleases(); track release.id) {
+      <a class="week-item" [href]="release.url" target="_blank" rel="noopener noreferrer">
+        <span class="date-badge"><small>{{ releaseDay(release.date) }}</small>{{ release.date.slice(-2) }}</span>
+        <span class="release-caption"><strong>{{ release.title }}</strong><small>{{ platformSummary(release.platforms) }}</small></span>
+        <dc-icon name="external" />
+      </a>
+    } @empty {
+      <p class="empty" role="status">{{ loading() ? 'Checking the release calendar…' : 'No releases match this week’s platform filter.' }}</p>
+    }
+  </div>
+  <a href="#this-week" class="card-link">View release calendar <dc-icon name="arrow" /></a>
+</section>

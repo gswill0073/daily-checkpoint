@@ -1,0 +1,18 @@
+<div class="top-grid">
+  <dc-lead-story [headline]="headline()" [loading]="loading()" />
+  <dc-release-preview />
+</div>
+
+@if (podcast(); as episode) {
+  <dc-latest-podcast [podcast]="episode" />
+}
+
+<section class="headlines" aria-labelledby="headlines-title">
+  <div class="section-title"><h2 id="headlines-title">The rundown</h2><span></span></div>
+  <div class="topic-grid">
+    @for (section of sections(); track section.topic) {
+      <dc-topic-card [topic]="section.topic" [stories]="section.stories" [loading]="loading()"
+                     [expanded]="expandedTopics().has(section.topic)" (expansionToggled)="toggleTopic(section.topic)" />
+    }
+  </div>
+</section>

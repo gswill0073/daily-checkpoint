@@ -1,0 +1,25 @@
+<header class="site-header">
+  <div class="header-inner shell">
+    <a class="brand" href="#today" aria-label="Daily Checkpoint home">
+      <span class="brand-sign"><dc-icon name="target" /></span>
+      <span>Daily<span class="brand-spacing">Checkpoint</span></span>
+    </a>
+    <nav class="navigation" aria-label="Main navigation">
+      @for (item of navigation; track item.key) {
+        <a [href]="'#' + item.key" [class.active]="view() === item.key" [attr.aria-current]="view() === item.key ? 'page' : null">
+          {{ item.text }}
+        </a>
+      }
+    </nav>
+    <div class="header-actions">
+      <button type="button" id="search-toggle" #searchToggle class="icon-button" aria-label="Search headlines"
+              [attr.aria-expanded]="searchOpen()" (click)="searchToggled.emit()">
+        <dc-icon [name]="searchOpen() ? 'close' : 'search'" />
+      </button>
+      <button type="button" class="icon-button refresh-button" aria-label="Refresh briefing"
+              [disabled]="loading()" (click)="refreshRequested.emit()">
+        <dc-icon name="refresh" />
+      </button>
+    </div>
+  </div>
+</header>
