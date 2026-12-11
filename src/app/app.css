@@ -1,11 +1,11 @@
 :host { display: block; min-height: 100dvh; }
 
-.notice { background: var(--surface); border: 1px solid var(--line); border-radius: 11px; padding: 16px; }
+.notice { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 11px; padding: 16px; }
 .notice p { margin: 0 0 8px; }
-.source-status { font-size: 12px; color: var(--muted); }
+.source-status { font-size: 12px; color: var(--color-text-muted); }
 .source-status { margin-top: 15px; }
-.site-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 17px 0 calc(23px + env(safe-area-inset-bottom)); margin-top: 38px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
-.site-footer a { display: flex; align-items: center; gap: 5px; --icon-size: 15px; font-size: 12px; font-weight: 850; color: var(--ink); }
+.site-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 17px 0 calc(23px + env(safe-area-inset-bottom)); margin-top: 38px; border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 11px; }
+.site-footer a { display: flex; align-items: center; gap: 5px; --icon-size: 15px; font-size: 12px; font-weight: 850; color: var(--color-text); }
 
 @media (max-width: 355px) {
   .site-footer { align-items: flex-start; flex-direction: column; }

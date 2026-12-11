@@ -22,8 +22,8 @@ strong {
   flex: none;
   border-radius: 5px;
   padding: 2px 4px;
-  background: #e6eedc;
-  color: #253d2e;
+  background: var(--color-sage-tint);
+  color: var(--color-score-text);
   font: 500 11px/1.2 var(--mono);
   white-space: nowrap;
 }
@@ -31,13 +31,13 @@ strong {
 .score-source, .score-platform { font-size: 9px; }
 
 .review-badge {
-  background: #efefe8;
-  color: var(--muted);
+  background: var(--color-badge-neutral);
+  color: var(--color-text-muted);
 }
 
 .expansion-badge {
-  background: #eee5f6;
-  color: #503866;
+  background: var(--color-expansion);
+  color: var(--color-expansion-text);
 }
 
 .score-description {

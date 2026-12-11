@@ -9,19 +9,19 @@
   overflow: auto;
   overscroll-behavior: contain;
   pointer-events: auto;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  box-shadow: 0 10px 28px #172e2540;
+  box-shadow: 0 10px 28px var(--color-search-shadow);
 }
 .search-panel[hidden] { display: none; }
 .search-panel label { display: block; font-weight: 800; font-size: 14px; margin-bottom: 8px; }
-.search-field { --icon-size: 18px; display: flex; align-items: center; flex: none; gap: 7px; border: 1px solid var(--line); border-radius: 7px; padding: 0 10px; }
-.search-field:focus-within { border-color: #548711; box-shadow: 0 0 0 1px #548711; }
+.search-field { --icon-size: 18px; display: flex; align-items: center; flex: none; gap: 7px; border: 1px solid var(--color-border); border-radius: 7px; padding: 0 10px; }
+.search-field:focus-within { border-color: var(--color-focus); box-shadow: 0 0 0 1px var(--color-focus); }
 .search-field input { outline: 0; padding: 10px 6px; flex: 1; min-width: 0; border: 0; background: transparent; font-size: 16px; }
 .search-results { margin-top: 7px; overflow: auto; overscroll-behavior: contain; }
-.search-results a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-bottom: 1px solid #ecebe1; padding: 9px 4px; font-size: 14px; gap: 10px; overflow-wrap: anywhere; }
+.search-results a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; border-bottom: 1px solid var(--color-divider); padding: 9px 4px; font-size: 14px; gap: 10px; overflow-wrap: anywhere; }
 .search-results a:focus-visible { outline-offset: -2px; }
 .search-results a:hover { text-decoration: underline; }
-.search-results small { display: block; color: var(--muted); font-size: 11px; }
-.search-results p { font-size: 12px; color: var(--muted); }
+.search-results small { display: block; color: var(--color-text-muted); font-size: 11px; }
+.search-results p { font-size: 12px; color: var(--color-text-muted); }
