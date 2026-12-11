@@ -1,25 +1,13 @@
 import { load } from 'cheerio';
 
+import { mergeExpansions, parseExpansions } from './expansion-calendar.mjs';
 import { addMetascores } from './metascores.mjs';
 import { normalizePlatform } from './release-platforms.mjs';
-import { calendarHome, feeds, podcastFeed, podcastPage } from './sources.mjs';
+import { sourceUrl } from './source-url.mjs';
+import { calendarHome, expansionCalendar, feeds, podcastFeed, podcastPage } from './sources.mjs';
 
 function clean(value = '') {
   return load(value, { scriptingEnabled: false }, false).root().text().replace(/\s+/g, ' ').trim();
-}
-
-function sourceUrl(value, base) {
-  try {
-    const url = new URL(value, base);
-    if (!value || url.protocol !== 'https:') return '';
-    url.hash = '';
-    for (const key of [...url.searchParams.keys()]) {
-      if (key.startsWith('utm_')) url.searchParams.delete(key);
-    }
-    return url.href.replace(/\/$/, '');
-  } catch {
-    return '';
-  }
 }
 
 function isoDate(value) {
@@ -274,13 +262,15 @@ export async function collectBriefing() {
       return fallback;
     }
   }
-  const [storiesByFeed, podcast, calendar] = await Promise.all([
+  const [storiesByFeed, podcast, calendar, expansions] = await Promise.all([
     Promise.all(feeds.map(feed => attempt(feed.name, () => getStories(feed, now, minimumDate), []))),
     attempt('Kinda Funny Games Daily', () => getPodcast(now), null),
     Promise.all(calendarSources.map(source => attempt(source.name, () => getReleases(source), [])))
-      .then(entries => addMetascores(mergeReleases(entries.flat(), start, end), now.valueOf() + 13_000))
+      .then(entries => addMetascores(mergeReleases(entries.flat(), start, end), now.valueOf() + 13_000)),
+    attempt(expansionCalendar.name, async () =>
+      parseExpansions(await request(expansionCalendar.url), expansionCalendar.url, start, end), [])
   ]);
-  if (failures.length === feeds.length + calendarSources.length + 1) {
+  if (failures.length === feeds.length + calendarSources.length + 2) {
     throw Error('All briefing sources are unavailable');
   }
 
@@ -294,7 +284,7 @@ export async function collectBriefing() {
     edition: day,
     stories: Object.fromEntries(['gaming', 'coding', 'ai'].map(topic =>
       [topic, allStories.filter(story => story.topic === topic).slice(0, 12)])),
-    releases: calendar.releases,
+    releases: mergeExpansions(calendar.releases, expansions),
     metascoreStatus: calendar.status,
     podcast,
     unavailableSources: failures.sort()

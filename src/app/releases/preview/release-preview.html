@@ -1,10 +1,12 @@
 <section class="week-card" aria-labelledby="week-preview">
   <div class="week-header">
     <div class="mini-icon lime"><dc-icon name="calendar" /></div>
-    <div><h2 id="week-preview">This Week</h2><p>{{ schedule.weekLabel() }} · Game releases</p></div>
+    <div><h2 id="week-preview">This Week</h2><p>{{ schedule.weekLabel() }} · Games and DLC</p></div>
   </div>
   <dc-platform-filter [compact]="true" />
-  <dc-metascore-notice [hasScores]="hasMetascores()" [hasOtherReviews]="hasGameInformerScores()" />
+  @if (hasGames()) {
+    <dc-metascore-notice [hasScores]="hasMetascores()" [hasOtherReviews]="hasGameInformerScores()" />
+  }
   <div class="week-items">
     @for (release of previewReleases(); track release.id) {
       <a class="week-item" [href]="release.url" target="_blank" rel="noopener noreferrer">

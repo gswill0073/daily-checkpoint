@@ -1,5 +1,7 @@
 <strong>{{ release().title }}</strong>
-@if (rating(); as score) {
+@if (release().kind === 'expansion') {
+  <span class="score-badge expansion-badge">{{ release().isFree ? 'Free DLC' : 'DLC' }}</span>
+} @else if (rating(); as score) {
   <span class="score-description">Metacritic score {{ score.score }} out of 100, {{ platformLabel() }}</span>
   <span class="score-badge" aria-hidden="true">
     <span class="score-source">MC</span> {{ score.score }}
