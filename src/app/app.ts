@@ -1,7 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { BriefingService } from './briefing/briefing.service';
-import { ArticleReader } from './briefing/reader/article-reader';
-import { ArticleReaderService } from './briefing/reader/article-reader.service';
 import { StorySearch } from './briefing/search/story-search';
 import type { Topic } from './briefing/stories/topic';
 import { Today } from './briefing/today/today';
@@ -24,7 +22,7 @@ function currentView(): SiteView {
 
 @Component({
   selector: 'dc-root',
-  imports: [ArticleReader, Icon, LoadingIndicator, MovieWeekPage, NewsSections, PageIntro, ReleaseCalendar, SiteHeader, StorySearch, Today],
+  imports: [Icon, LoadingIndicator, MovieWeekPage, NewsSections, PageIntro, ReleaseCalendar, SiteHeader, StorySearch, Today],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,7 +38,6 @@ export class App {
   protected readonly titleTheme = pickTitleTheme();
   protected readonly loadingTheme = signal(this.titleTheme);
   private readonly news = inject(NewsService);
-  private readonly reader = inject(ArticleReaderService);
   private briefingStarted = false;
   protected readonly loading = computed(() => {
     if (this.view() === 'movies-this-week') return this.news.movieWeek.isLoading();
@@ -58,7 +55,6 @@ export class App {
   protected updateNavigation(): void {
     const view = currentView();
     if (this.view() !== view) {
-      this.reader.close();
       this.dismissSearch();
       this.view.set(view);
       this.loadView(view);

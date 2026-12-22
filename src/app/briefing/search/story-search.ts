@@ -2,11 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, i
 import { NewsService } from '../../news/news.service';
 import { Icon } from '../../shared/icon/icon';
 import { BriefingService } from '../briefing.service';
-import { ReadStory } from '../reader/read-story';
 
 @Component({
   selector: 'dc-story-search',
-  imports: [Icon, ReadStory],
+  imports: [Icon],
   templateUrl: './story-search.html',
   styleUrl: './story-search.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -25,7 +24,8 @@ export class StorySearch {
     if (!words.length) return [];
     const briefingStories = Object.values(this.briefing.data()?.stories ?? {}).flat();
     return [...briefingStories, ...this.news.stories()].filter(story => {
-      const context = `${story.title} ${story.topic} ${story.tag} ${story.source} ${story.summary ?? ''}`.toLowerCase();
+      const summary = 'summary' in story ? story.summary : '';
+      const context = `${story.title} ${story.topic} ${story.tag} ${story.source} ${summary}`.toLowerCase();
       return words.every(word => context.includes(word));
     });
   });
