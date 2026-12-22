@@ -1,7 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { BriefingService } from './briefing/briefing.service';
-import { ArticleReader } from './briefing/reader/article-reader';
-import { ArticleReaderService } from './briefing/reader/article-reader.service';
 import { StorySearch } from './briefing/search/story-search';
 import type { Topic } from './briefing/stories/topic';
 import { Today } from './briefing/today/today';
@@ -9,6 +7,8 @@ import { MovieWeekPage } from './movies/week/movie-week-page';
 import { NewsSections } from './news/sections/news-sections';
 import { NewsService } from './news/news.service';
 import { ReleaseCalendar } from './releases/calendar/release-calendar';
+import { pickTitleTheme } from './shared/briefing-theme/briefing-theme';
+import { LoadingIndicator } from './shared/briefing-theme/loading-indicator/loading-indicator';
 import { Icon } from './shared/icon/icon';
 import { PressRipple } from './shared/press-ripple/press-ripple';
 import { PageIntro } from './shell/page-intro/page-intro';
@@ -22,7 +22,7 @@ function currentView(): SiteView {
 
 @Component({
   selector: 'dc-root',
-  imports: [ArticleReader, Icon, MovieWeekPage, NewsSections, PageIntro, ReleaseCalendar, SiteHeader, StorySearch, Today],
+  imports: [Icon, LoadingIndicator, MovieWeekPage, NewsSections, PageIntro, ReleaseCalendar, SiteHeader, StorySearch, Today],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,8 +35,9 @@ function currentView(): SiteView {
 export class App {
   protected readonly briefing = inject(BriefingService);
   protected readonly view = signal(currentView());
+  protected readonly titleTheme = pickTitleTheme();
+  protected readonly loadingTheme = signal(this.titleTheme);
   private readonly news = inject(NewsService);
-  private readonly reader = inject(ArticleReaderService);
   private briefingStarted = false;
   protected readonly loading = computed(() => {
     if (this.view() === 'movies-this-week') return this.news.movieWeek.isLoading();
@@ -54,7 +55,6 @@ export class App {
   protected updateNavigation(): void {
     const view = currentView();
     if (this.view() !== view) {
-      this.reader.close();
       this.dismissSearch();
       this.view.set(view);
       this.loadView(view);
@@ -79,6 +79,7 @@ export class App {
   }
 
   protected refresh(): void {
+    this.loadingTheme.update(pickTitleTheme);
     const view = this.view();
     if (view === 'movies-this-week') {
       this.news.movieWeek.reload();

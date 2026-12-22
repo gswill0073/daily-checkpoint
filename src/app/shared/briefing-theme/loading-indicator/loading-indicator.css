@@ -1,0 +1,19 @@
+:host {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-block-size: 36px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+:host([featured]) {
+  --mark-size: 36px;
+  gap: 11px;
+  color: var(--color-hero-summary);
+  font-size: 15px;
+  font-weight: 750;
+}
+:host([featured]) dc-theme-mark[data-theme='gaming'] {
+  --mark-width: 56px;
+}

@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { NewsService } from '../../news/news.service';
+import { LoadingIndicator } from '../../shared/briefing-theme/loading-indicator/loading-indicator';
 import { releaseDate, releaseDay } from '../../shared/dates';
 import { Icon } from '../../shared/icon/icon';
 import type { MovieRelease } from '../movie-release';
 
 @Component({
   selector: 'dc-movie-week',
-  imports: [Icon],
+  imports: [Icon, LoadingIndicator],
   templateUrl: './movie-week-page.html',
   styleUrl: './movie-week-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush

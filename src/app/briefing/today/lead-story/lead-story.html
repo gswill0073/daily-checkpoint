@@ -5,14 +5,14 @@
       <p class="hero-kicker eyebrow"><dc-icon name="target" /> Top story <span></span> {{ story.tag }}</p>
       <h2>{{ story.title }}</h2>
       @if (story.summary) { <p class="hero-summary">{{ story.summary }}</p> }
-      <button class="primary-action" type="button" [dcReadStory]="story">
-        Read the story <dc-icon name="arrow" />
-      </button>
+      <a class="primary-action" [href]="story.url" target="_blank" rel="noopener noreferrer">
+        Read the story <dc-icon name="external" />
+      </a>
     } @else if (loading()) {
       <p class="hero-kicker eyebrow"><dc-icon name="target" /> Top story</p>
       <div class="skeleton headline-skeleton" aria-hidden="true"></div>
       <div class="skeleton headline-skeleton short" aria-hidden="true"></div>
-      <p class="hero-summary" role="status">Gathering the latest headlines…</p>
+      <dc-loading-indicator featured [theme]="loadingTheme()" label="Gathering the latest headlines…" />
     } @else {
       <h2>It’s a quiet news day.</h2>
       <p class="hero-summary">No recent headlines are available from the sources right now.</p>

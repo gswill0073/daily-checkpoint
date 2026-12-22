@@ -2,7 +2,7 @@
   <div class="header-inner shell">
     <a class="brand" href="#today" aria-label="Daily Checkpoint home" (click)="select($event, 'today')">
       <span class="brand-sign"><dc-icon name="target" /></span>
-      <span>Daily<span class="brand-spacing">Checkpoint</span></span>
+      <dc-theme-title text="Daily Checkpoint" [theme]="titleTheme()" />
     </a>
     <nav class="navigation" aria-label="Main navigation">
       @for (item of navigation; track item.key) {
@@ -19,8 +19,12 @@
         <dc-icon [name]="searchOpen() ? 'close' : 'search'" />
       </button>
       <button type="button" class="icon-button refresh-button" aria-label="Refresh briefing"
-              [disabled]="loading()" (click)="refreshRequested.emit()">
-        <dc-icon name="refresh" />
+              [disabled]="loading()" [attr.aria-busy]="loading()" (click)="refreshRequested.emit()">
+        @if (loading()) {
+          <dc-theme-mark [theme]="loadingTheme()" [moving]="true" />
+        } @else {
+          <dc-icon name="refresh" />
+        }
       </button>
     </div>
   </div>

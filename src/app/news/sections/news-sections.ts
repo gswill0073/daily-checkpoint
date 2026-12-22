@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ReadStory } from '../../briefing/reader/read-story';
+import { LoadingIndicator } from '../../shared/briefing-theme/loading-indicator/loading-indicator';
+import { ThemeTitle } from '../../shared/briefing-theme/theme-title/theme-title';
 import { publishedDate } from '../../shared/dates';
 import { HeadlineSectionState } from '../../shared/headline-section/headline-section-state';
 import { Icon } from '../../shared/icon/icon';
@@ -15,7 +16,7 @@ const SECTION_LABELS = {
 
 @Component({
   selector: 'dc-news-sections',
-  imports: [Icon, ReadStory, StoryPhoto],
+  imports: [Icon, LoadingIndicator, StoryPhoto, ThemeTitle],
   templateUrl: './news-sections.html',
   styleUrls: ['../../shared/headline-section/headline-section.css', './news-sections.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

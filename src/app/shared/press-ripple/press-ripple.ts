@@ -59,8 +59,7 @@ export class PressRipple {
       height: `${radius * 2}px`
     });
     frame.append(wave);
-    const surface = control.closest('dialog[open]') ?? this.document.body;
-    surface.append(frame);
+    this.document.body.append(frame);
     const animation = wave.animate([
       { transform: 'scale(.07)', opacity: .28 },
       { transform: 'scale(.63)', opacity: .19, offset: .34 },

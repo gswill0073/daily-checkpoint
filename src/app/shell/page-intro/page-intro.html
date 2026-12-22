@@ -2,7 +2,7 @@
   <p class="eyebrow edition"><span></span>{{ titleDate() }}</p>
   @switch (view()) {
     @case ('today') {
-      <h1>Today’s <em>checkpoint.</em></h1>
+      <h1 class="today-title">Today’s <dc-theme-title text="checkpoint." [theme]="titleTheme()" /></h1>
     }
     @case ('this-week') {
       <h1>This week’s <em>releases.</em></h1>

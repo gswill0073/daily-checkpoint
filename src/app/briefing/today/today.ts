@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
+import type { TitleTheme } from '../../shared/briefing-theme/briefing-theme';
 import { ReleasePreview } from '../../releases/preview/release-preview';
 import { BriefingService } from '../briefing.service';
 import { TOPICS, type Topic } from '../stories/topic';
@@ -14,6 +15,7 @@ import { TopicCard } from './topic-card/topic-card';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Today {
+  readonly loadingTheme = input.required<TitleTheme>();
   readonly expandedTopics = model.required<ReadonlySet<Topic>>();
 
   private readonly briefing = inject(BriefingService);

@@ -1,19 +1,20 @@
 @let currentView = view();
 
 <dc-site-header [view]="currentView" [searchOpen]="searchOpen()" [loading]="loading()"
+                [titleTheme]="titleTheme" [loadingTheme]="loadingTheme()"
                 (searchToggled)="toggleSearch()" (refreshRequested)="refresh()"
                 (navigationSelected)="selectNavigation($event)">
   <dc-story-search />
 </dc-site-header>
 
 <main class="shell" id="main">
-  <dc-page-intro [view]="currentView" />
+  <dc-page-intro [view]="currentView" [titleTheme]="titleTheme" />
 
   @if (currentView === 'movies-this-week') {
     @defer (on immediate) {
       <dc-movie-week />
     } @placeholder {
-      <p class="empty" role="status">Loading this week’s premieres…</p>
+      <dc-loading-indicator theme="movies" label="Loading this week’s premieres…" />
     }
   } @else {
     @if (briefing.error(); as error) {
@@ -24,7 +25,7 @@
     }
     @if (briefing.data() || !briefing.error()) {
       @if (currentView === 'today') {
-        <dc-today [(expandedTopics)]="expandedTopics" />
+        <dc-today [(expandedTopics)]="expandedTopics" [loadingTheme]="loadingTheme()" />
       } @else {
         <dc-release-calendar [view]="currentView" />
       }
@@ -51,5 +52,3 @@
   <a href="#today"><dc-icon name="target" /> Daily Checkpoint</a>
   <span>Headlines and releases from the linked publishers.</span>
 </footer>
-
-<dc-article-reader />

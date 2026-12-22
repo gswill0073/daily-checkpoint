@@ -26,7 +26,8 @@
 }
 .brand, .navigation, .header-actions { display: flex; align-items: center; }
 .brand { gap: 11px; justify-self: start; font-size: 19px; font-weight: 850; letter-spacing: -.05em; white-space: nowrap; }
-.brand-spacing { margin-left: .22em; }
+.brand dc-theme-title { --theme-title-color: var(--color-header-text); }
+.brand dc-theme-title[data-theme="anime"] { font-size: 1.16em; }
 .brand-sign {
   --icon-size: 19px;
   display: grid;
@@ -63,9 +64,7 @@
   background: transparent;
 }
 .icon-button:hover { color: var(--color-accent); border-color: var(--color-header-control-border-hover); }
-.icon-button:disabled { opacity: .45; }
-.icon-button:disabled dc-icon { animation: spin 1.3s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.refresh-button[aria-busy="true"] { background: var(--color-panel-hover); }
 
 @media (min-width: 761px) and (max-width: 880px) {
   .header-inner { gap: 12px; }
@@ -85,6 +84,7 @@
   .icon-button { width: 44px; height: 44px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .icon-button:disabled dc-icon { animation: none; }
+@media (max-width: 355px) {
+  .brand { max-width: 100%; font-size: 16px; gap: 6px; white-space: normal; }
+  .brand-sign { flex: none; }
 }

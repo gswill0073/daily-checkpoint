@@ -5,7 +5,7 @@
       <button class="headline-toggle" type="button" [attr.aria-expanded]="isOpen"
               [attr.aria-controls]="'section-' + section.topic" (click)="headlineSections.toggle(section.topic)">
         <span class="mini-icon"><dc-icon [name]="section.icon" /></span>
-        {{ section.title }}
+        <dc-theme-title [text]="section.title" [theme]="section.topic" />
         <span class="headline-chevron"><dc-icon name="chevron" /></span>
       </button>
     </h2>
@@ -14,7 +14,7 @@
         @if (section.topic === 'movies') {
           <a href="#movies-this-week" class="card-link movie-calendar-link">Movies this week <dc-icon name="arrow" /></a>
         }
-        @if (section.error) {
+        @if (section.error && !section.loading) {
           <div class="status" role="status">
             <p>This section couldn’t load.</p>
             <button class="card-link" type="button" (click)="retry(section.topic)">Try again <dc-icon name="refresh" /></button>
@@ -28,7 +28,7 @@
                 }
                 <article>
                   <p class="eyebrow">{{ story.tag }}<span aria-hidden="true"> · </span><time [attr.datetime]="story.published">{{ publishedDate(story.published) }}</time></p>
-                  <h3><button class="headline-link" type="button" [dcReadStory]="story">{{ story.title }} <dc-icon name="arrow" /></button></h3>
+                  <h3><a [href]="story.url" target="_blank" rel="noopener noreferrer">{{ story.title }} <dc-icon name="external" /></a></h3>
                   <p class="source">{{ story.source }}</p>
                 </article>
               </li>
@@ -41,8 +41,10 @@
               <dc-icon name="chevron" />
             </button>
           }
+        } @else if (section.loading) {
+          <dc-loading-indicator [theme]="section.topic" label="Loading headlines…" />
         } @else {
-          <p class="status" role="status">{{ section.loading ? 'Loading headlines…' : 'No recent headlines from these sources.' }}</p>
+          <p class="status" role="status">No recent headlines from these sources.</p>
         }
         @if (section.unavailableSources.length) {
           <p class="source-status">Unavailable sources · {{ section.unavailableSources.join(', ') }}</p>
