@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { LoadingIndicator } from '../../../shared/briefing-theme/loading-indicator/loading-indicator';
+import { ThemeTitle } from '../../../shared/briefing-theme/theme-title/theme-title';
 import { publishedDate } from '../../../shared/dates';
 import { HeadlineSectionState } from '../../../shared/headline-section/headline-section-state';
 import { Icon } from '../../../shared/icon/icon';
@@ -9,7 +11,7 @@ import type { Topic } from '../../stories/topic';
 
 @Component({
   selector: 'dc-topic-card',
-  imports: [Icon, ReadStory],
+  imports: [Icon, LoadingIndicator, ReadStory, ThemeTitle],
   templateUrl: './topic-card.html',
   styleUrls: ['../../../shared/headline-section/headline-section.css', './topic-card.css'],
   changeDetection: ChangeDetectionStrategy.OnPush

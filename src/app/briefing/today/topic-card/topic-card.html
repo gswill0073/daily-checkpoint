@@ -3,7 +3,7 @@
     <button class="headline-toggle" type="button" [attr.aria-expanded]="isOpen()"
             [attr.aria-controls]="'section-' + topic()" (click)="headlineSections.toggle(topic())">
       <span class="mini-icon"><dc-icon [name]="metadata().icon" /></span>
-      {{ metadata().text }}
+      <dc-theme-title [text]="metadata().text" [theme]="topic()" />
       <span class="headline-chevron"><dc-icon name="chevron" /></span>
     </button>
   </h3>
@@ -30,7 +30,11 @@
             }
           </article>
         } @empty {
-          <p class="empty">{{ loading() ? 'Checking sources…' : 'No more recent headlines in this section.' }}</p>
+          @if (loading()) {
+            <dc-loading-indicator [theme]="topic()" label="Checking sources…" />
+          } @else {
+            <p class="empty">No more recent headlines in this section.</p>
+          }
         }
       </div>
       @if (stories().length > 3) {

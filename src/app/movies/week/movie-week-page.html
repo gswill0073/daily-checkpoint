@@ -4,7 +4,7 @@
     <button class="card-link" type="button" (click)="week.reload()">Try again <dc-icon name="refresh" /></button>
   </div>
 } @else if (!week.hasValue()) {
-  <p class="status" role="status">Loading this week’s premieres…</p>
+  <dc-loading-indicator theme="movies" label="Loading this week’s premieres…" />
 } @else {
   <div class="premieres">
     @for (group of groups(); track group.id) {

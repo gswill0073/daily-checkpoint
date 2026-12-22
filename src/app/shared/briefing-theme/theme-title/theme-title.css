@@ -1,0 +1,66 @@
+:host {
+  position: relative;
+  display: inline;
+  color: var(--theme-title-color, var(--title-accent, var(--color-text)));
+  font-family: var(--title-font, inherit);
+  font-style: var(--title-style, normal);
+  font-weight: var(--title-weight, inherit);
+  letter-spacing: var(--title-spacing, inherit);
+}
+:host([data-theme='gaming']) {
+  --title-accent: var(--color-link);
+  --title-font: 'Oxanium', system-ui, sans-serif;
+  --title-spacing: -.035em;
+  --title-weight: 700;
+}
+:host([data-theme='anime']) {
+  --title-accent: var(--color-anime-icon-text);
+  --title-font: 'Barlow Condensed', system-ui, sans-serif;
+  --title-style: italic;
+  --title-spacing: -.015em;
+  --title-weight: 700;
+}
+:host([data-theme='coding']) {
+  --title-accent: var(--color-coding-icon-text);
+  --title-font: var(--mono);
+  --title-spacing: -.06em;
+  --title-weight: 500;
+}
+:host([data-theme='ai']) {
+  --title-accent: var(--color-ai-icon-text);
+  --title-spacing: .045em;
+}
+:host([data-theme='tech']) {
+  --title-accent: var(--color-tech-icon-text);
+  --title-font: 'Oxanium', system-ui, sans-serif;
+  --title-spacing: -.04em;
+  --title-weight: 700;
+}
+:host([data-theme='movies']) {
+  --title-accent: var(--color-movies-icon-text);
+  --title-font: Georgia, serif;
+  --title-spacing: -.04em;
+}
+
+.orb-letter { position: relative; }
+.orb-letter dc-theme-mark {
+  --mark-size: clamp(8px, .34em, 25px);
+  position: absolute;
+  inset-inline-start: 62%;
+  inset-block-start: .055em;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.title-motif { pointer-events: none; }
+:host([data-theme='gaming']) .title-motif {
+  --mark-width: min(43%, 4.6em);
+  --mark-height: max(11px, .35em);
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: -.26em;
+}
+:host([data-theme='coding']) .title-motif {
+  --mark-size: .8em;
+  margin-inline-start: .25em;
+  vertical-align: -.04em;
+}

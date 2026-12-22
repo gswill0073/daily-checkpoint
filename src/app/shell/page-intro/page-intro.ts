@@ -2,17 +2,21 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { BriefingService } from '../../briefing/briefing.service';
 import { NewsService } from '../../news/news.service';
 import { ReleaseScheduleService } from '../../releases/release-schedule.service';
+import type { TitleTheme } from '../../shared/briefing-theme/briefing-theme';
+import { ThemeTitle } from '../../shared/briefing-theme/theme-title/theme-title';
 import { addDays, currentEdition, editionLabel, fetchedTime, releaseRange, startOfWeek } from '../../shared/dates';
 import type { SiteView } from '../site-view';
 
 @Component({
   selector: 'dc-page-intro',
+  imports: [ThemeTitle],
   templateUrl: './page-intro.html',
   styleUrl: './page-intro.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PageIntro {
   readonly view = input.required<SiteView>();
+  readonly titleTheme = input.required<TitleTheme>();
 
   private readonly briefing = inject(BriefingService);
   private readonly movieWeek = inject(NewsService).movieWeek;

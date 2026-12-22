@@ -1,10 +1,13 @@
 import { ChangeDetectionStrategy, Component, ElementRef, input, output, viewChild } from '@angular/core';
+import type { TitleTheme } from '../../shared/briefing-theme/briefing-theme';
+import { ThemeMark } from '../../shared/briefing-theme/theme-mark/theme-mark';
+import { ThemeTitle } from '../../shared/briefing-theme/theme-title/theme-title';
 import { Icon } from '../../shared/icon/icon';
 import type { SiteView } from '../site-view';
 
 @Component({
   selector: 'dc-site-header',
-  imports: [Icon],
+  imports: [Icon, ThemeMark, ThemeTitle],
   templateUrl: './site-header.html',
   styleUrl: './site-header.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -13,6 +16,8 @@ export class SiteHeader {
   readonly view = input.required<SiteView>();
   readonly searchOpen = input.required<boolean>();
   readonly loading = input.required<boolean>();
+  readonly titleTheme = input.required<TitleTheme>();
+  readonly loadingTheme = input.required<TitleTheme>();
   readonly searchToggled = output<void>();
   readonly refreshRequested = output<void>();
   readonly navigationSelected = output<SiteView>();
