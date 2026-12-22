@@ -60,16 +60,11 @@
   transform: translateX(-50%);
   pointer-events: none;
 }
-.title-motif { pointer-events: none; }
-:host([data-theme='gaming']) .title-motif {
+.title-motif {
+  pointer-events: none;
   --mark-width: min(43%, 4.6em);
   --mark-height: max(11px, .35em);
   position: absolute;
   inset-inline-end: 0;
   inset-block-end: -.32em;
-}
-:host([data-theme='coding']) .title-motif {
-  --mark-size: .8em;
-  margin-inline-start: .25em;
-  vertical-align: -.04em;
 }
