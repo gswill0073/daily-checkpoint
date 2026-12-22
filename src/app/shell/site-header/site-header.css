@@ -27,6 +27,7 @@
 .brand, .navigation, .header-actions { display: flex; align-items: center; }
 .brand { gap: 11px; justify-self: start; font-size: 19px; font-weight: 850; letter-spacing: -.05em; white-space: nowrap; }
 .brand dc-theme-title { --theme-title-color: var(--color-header-text); }
+.brand dc-theme-title[data-theme="anime"] { font-size: 1.16em; }
 .brand-sign {
   --icon-size: 19px;
   display: grid;

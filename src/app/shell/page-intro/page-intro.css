@@ -14,7 +14,7 @@
   font-weight: 850;
   letter-spacing: -.081em;
 }
-.today-title dc-theme-title { font-size: .89em; }
+.today-title dc-theme-title { margin-inline-start: .075em; font-size: .89em; }
 .today-title dc-theme-title[data-theme="coding"] { font-size: .75em; }
 .today-title dc-theme-title[data-theme="anime"] { font-size: 1.05em; }
 .page-intro h1 em { font-family: var(--display); font-weight: 650; color: var(--color-heading-accent); letter-spacing: -.075em; }

@@ -14,7 +14,7 @@
         @if (section.topic === 'movies') {
           <a href="#movies-this-week" class="card-link movie-calendar-link">Movies this week <dc-icon name="arrow" /></a>
         }
-        @if (section.error) {
+        @if (section.error && !section.loading) {
           <div class="status" role="status">
             <p>This section couldn’t load.</p>
             <button class="card-link" type="button" (click)="retry(section.topic)">Try again <dc-icon name="refresh" /></button>

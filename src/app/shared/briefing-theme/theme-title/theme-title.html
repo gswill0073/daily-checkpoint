@@ -1,5 +1,6 @@
 @if (orbLetter() >= 0) {
-  <span>{{ text().slice(0, orbLetter()) }}<span class="orb-letter">i<dc-theme-mark theme="anime" /></span>{{ text().slice(orbLetter() + 1) }}</span>
+  <span class="accessible-title">{{ text() }}</span>
+  <span aria-hidden="true">{{ text().slice(0, orbLetter()) }}<span class="orb-letter">i<dc-theme-mark theme="anime" /></span>{{ text().slice(orbLetter() + 1) }}</span>
 } @else {
   <span>{{ text() }}</span>
 }
